@@ -5174,33 +5174,6 @@
     <style>
       /* CONNEXUS 2027 homepage hero (2026-10-22): next-edition dates + the
          CONNEXUS 2026 numbers, laid out like the organizers' archive mockup. */
-      .cx27-hero {
-        position: relative;
-        min-height: 100vh;
-        min-height: 100svh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 120px 20px 64px;
-        background: #04111d;
-        color: #fff;
-        overflow: hidden;
-        text-align: center
-      }
-      .cx27-hero-bg {
-        position: absolute;
-        inset: 0;
-        background:
-          radial-gradient(ellipse at 50% 40%, rgba(4, 17, 29, 0.55) 0%, rgba(4, 17, 29, 0.88) 62%, #04111d 100%),
-          linear-gradient(180deg, rgba(4, 17, 29, 0.35) 0%, rgba(4, 17, 29, 0.75) 70%, #04111d 100%),
-          url('/images/hero-2026-thanks.jpg?v=20261012') 100% 60% / cover no-repeat
-      }
-      .cx27-hero-inner {
-        position: relative;
-        z-index: 1;
-        max-width: 1040px;
-        width: 100%
-      }
       .cx27-kicker {
         display: inline-flex;
         align-items: center;
@@ -5297,7 +5270,6 @@
         margin-right: auto
       }
       @media (max-width: 760px) {
-        .cx27-hero { padding: 104px 16px 48px }
         .cx27-kicker { letter-spacing: 0.22em; gap: 12px }
         .cx27-kicker::before, .cx27-kicker::after { width: 28px }
         .cx27-actions { margin-bottom: 40px }
@@ -5324,6 +5296,7 @@
         window.addEventListener('hashchange', toArchive);
       })();
     </script>
+    <link rel="stylesheet" href="shared/hero-x.css?v=20261201">
   </head>
 
   <body>
@@ -5338,26 +5311,40 @@
     <script src="shared/logo-wall.js?v=20261120" defer></script>
     <script>SiteChrome.renderNav('home');</script>
 
-        <!-- SECTION 1: CONNEXUS 2027 hero (2026-10-22). The 2026 homepage lives in program-2026.html. -->
-    <section class="cx27-hero" id="top" aria-labelledby="cx27-title">
-      <div class="cx27-hero-bg" aria-hidden="true"></div>
-      <div class="cx27-hero-inner">
-        <p class="cx27-kicker" data-bg="Следващо издание" data-en="Next edition">Следващо издание</p>
-        <h1 class="cx27-title" id="cx27-title">CONNEXUS <span>2027</span></h1>
-        <p class="cx27-date" data-bg="29.09 – 1.10.2027 г. · Варна" data-en="29 Sep – 1 Oct 2027 · Varna">29.09 – 1.10.2027 г. · Варна</p>
-        <p class="cx27-lead" data-bg="Черноморският технологичен форум се завръща." data-en="The Black Sea Technology Forum is back.">Черноморският технологичен форум се завръща.</p>
-        <div class="cx27-actions">
-          <a href="archive/2026/" class="btn btn-outline" data-bg="Архив 2026" data-en="Archive 2026">Архив 2026</a>
-        </div>
-        <div class="cx27-stats-wrap">
-          <p class="cx27-stats-title" data-bg="CONNEXUS 2026 в числа" data-en="CONNEXUS 2026 in numbers">CONNEXUS 2026 в числа</p>
-          <ul class="cx27-stats">
-            <li class="cx27-stat"><span class="cx27-stat-num">1700+</span><span class="cx27-stat-lbl" data-bg="посетили" data-en="attendees">посетили</span></li>
-            <li class="cx27-stat"><span class="cx27-stat-num">105</span><span class="cx27-stat-lbl" data-bg="лектори" data-en="speakers">лектори</span></li>
-            <li class="cx27-stat"><span class="cx27-stat-num">~80</span><span class="cx27-stat-lbl" data-bg="лекции" data-en="talks">лекции</span></li>
-            <li class="cx27-stat"><span class="cx27-stat-num">33</span><span class="cx27-stat-lbl" data-bg="паралелни панела и уъркшопа" data-en="parallel panels and workshops">паралелни панела и уъркшопа</span></li>
-            <li class="cx27-stat"><span class="cx27-stat-num">35</span><span class="cx27-stat-lbl" data-bg="изложители" data-en="exhibitors">изложители</span></li>
-          </ul>
+    <!-- SECTION 1: CONNEXUS 2027 hero — "X portal" (2026-12-01): the CONNEXUS 2026 trailer plays inside the brand X,
+         which snaps open to a full-screen video on scroll. Styles/motion: shared/hero-x.css + shared/hero-x.js.
+         The 2026 homepage lives in program-2026.html. -->
+    <section class="cx-xh" id="top" aria-labelledby="cx27-title">
+      <div class="cx-xh-track">
+        <div class="cx-xh-stage">
+          <div class="cx-xh-ghost" aria-hidden="true"></div>
+          <div class="cx-xh-portal" aria-hidden="true">
+            <video muted loop playsinline preload="none" data-src="/videos/hero-2027-loop-720.mp4?v=20261201" data-src-mobile="/videos/hero-2027-loop-mobile.mp4?v=20261201" data-poster="/images/hero-2027-poster.jpg?v=20261201" data-poster-mobile="/images/hero-2027-poster-mobile.jpg?v=20261201"></video>
+          </div>
+          <div class="cx-xh-shade" aria-hidden="true"></div>
+          <div class="cx-xh-xslot" aria-hidden="true"></div>
+          <div class="cx-xh-text">
+            <p class="cx27-kicker" data-bg="Следващо издание" data-en="Next edition">Следващо издание</p>
+            <h1 class="cx27-title" id="cx27-title">CONNEXUS <span>2027</span></h1>
+            <p class="cx27-date" data-bg="29.09 – 1.10.2027 г. · Варна" data-en="29 Sep – 1 Oct 2027 · Varna">29.09 – 1.10.2027 г. · Варна</p>
+            <p class="cx27-lead" data-bg="Черноморският технологичен форум се завръща." data-en="The Black Sea Technology Forum is back.">Черноморският технологичен форум се завръща.</p>
+            <div class="cx27-actions cx-xh-actions">
+              <button type="button" class="btn cx-xh-play" data-trailer="/videos/connexus-2026-trailer-1080.mp4?v=20261201" data-trailer-vertical="/videos/connexus-2026-trailer-vertical.mp4?v=20261201"><span class="cx-xh-play-ico" aria-hidden="true"></span><span data-bg="Гледай трейлъра" data-en="Watch the trailer">Гледай трейлъра</span> <small>1:50</small></button>
+              <a href="archive/2026/" class="btn btn-outline" data-bg="Архив 2026" data-en="Archive 2026">Архив 2026</a>
+            </div>
+          </div>
+          <div class="cx27-stats-wrap cx-xh-stats">
+            <p class="cx27-stats-title" data-bg="CONNEXUS 2026 в числа" data-en="CONNEXUS 2026 in numbers">CONNEXUS 2026 в числа</p>
+            <ul class="cx27-stats">
+                <li class="cx27-stat"><span class="cx27-stat-num">1700+</span><span class="cx27-stat-lbl" data-bg="посетили" data-en="attendees">посетили</span></li>
+                <li class="cx27-stat"><span class="cx27-stat-num">105</span><span class="cx27-stat-lbl" data-bg="лектори" data-en="speakers">лектори</span></li>
+                <li class="cx27-stat"><span class="cx27-stat-num">~80</span><span class="cx27-stat-lbl" data-bg="лекции" data-en="talks">лекции</span></li>
+                <li class="cx27-stat"><span class="cx27-stat-num">33</span><span class="cx27-stat-lbl" data-bg="паралелни панела и уъркшопа" data-en="parallel panels and workshops">паралелни панела и уъркшопа</span></li>
+                <li class="cx27-stat"><span class="cx27-stat-num">35</span><span class="cx27-stat-lbl" data-bg="изложители" data-en="exhibitors">изложители</span></li>
+            </ul>
+          </div>
+          <div class="cx-xh-cta"><button type="button" class="btn cx-xh-play" data-trailer="/videos/connexus-2026-trailer-1080.mp4?v=20261201" data-trailer-vertical="/videos/connexus-2026-trailer-vertical.mp4?v=20261201"><span class="cx-xh-play-ico" aria-hidden="true"></span><span data-bg="Гледай целия трейлър" data-en="Watch the full trailer">Гледай целия трейлър</span> <small>1:50</small></button></div>
+          <button type="button" class="cx-xh-pause" aria-label="Пауза на видеото във фона" aria-pressed="false"></button>
         </div>
       </div>
     </section>
@@ -5432,6 +5419,7 @@
     </section>
 
     <!-- SECTION 13: Footer -->
+    <script src="shared/hero-x.js?v=20261201" defer></script>
     <div id="site-footer-root"></div>
     <script>SiteChrome.renderFooter('home');</script>
 
@@ -5668,7 +5656,9 @@
         var mainNav = document.querySelector('nav.main-nav');
         if (mainNav) {
           var updateNavBg = function () {
-            if (window.scrollY > 60) {
+            var heroTrack = document.querySelector('.cx-xh-track');
+            var navLimit = heroTrack ? Math.max(60, heroTrack.offsetTop + heroTrack.offsetHeight - window.innerHeight - 10) : 60;
+            if (window.scrollY > navLimit) {
               mainNav.classList.add('cx-nav-scrolled');
             } else {
               mainNav.classList.remove('cx-nav-scrolled');
