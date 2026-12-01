@@ -32,10 +32,26 @@
   var userPaused = reduce || saveData, inView = true, lbOpen = false;
   function wantPlay() { return !userPaused && inView && !lbOpen && !document.hidden }
   function wantedSrc() { return PORTRAIT.matches ? video.dataset.srcMobile : video.dataset.src }
+  // iOS: muted + inline must be true as properties before play(); in Low Power Mode iOS refuses
+  // autoplay, so the first touch/click on the page starts the loop instead
+  video.muted = true; video.defaultMuted = true; video.playsInline = true;
+  var waitingGesture = false;
+  function onGesture() {
+    document.removeEventListener('touchstart', onGesture, true); document.removeEventListener('click', onGesture, true);
+    waitingGesture = false; if (wantPlay() && video.paused) start();
+  }
+  function start() {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {
+      if (waitingGesture) return; waitingGesture = true;
+      document.addEventListener('touchstart', onGesture, { capture: true, passive: true }); document.addEventListener('click', onGesture, true);
+    });
+  }
+  video.addEventListener('loadeddata', function () { if (wantPlay() && video.paused) start() });
   function sync() {
     if (wantPlay()) {
       if (!video.getAttribute('src')) video.src = wantedSrc();
-      var p = video.play(); if (p && p.catch) p.catch(function () {});
+      start();
     } else video.pause();
     pauseBtn.classList.toggle('is-paused', !wantPlay() && userPaused);
     pauseBtn.setAttribute('aria-label', userPaused ? T.play : T.pause);
@@ -113,7 +129,7 @@
   requestAnimationFrame(frame);
 
   // ---------- trailer lightbox ----------
-  var lb, lbVideo, lastFocus;
+  var lb, lbVideo, lastFocus, wentFull = false;
   function openTrailer(btn) {
     if (!lb) {
       lb = document.createElement('div');
@@ -123,18 +139,32 @@
       lbVideo = lb.querySelector('video');
       lb.addEventListener('click', function (e) { if (e.target === lb || e.target.closest('.cx-xh-lb-close')) closeTrailer() });
       document.addEventListener('keydown', function (e) { if (lbOpen && e.key === 'Escape') closeTrailer() });
+      // leaving the phone's native full screen player closes the lightbox too
+      lbVideo.addEventListener('webkitendfullscreen', function () { if (lbOpen) closeTrailer() });
+      document.addEventListener('fullscreenchange', function () { if (lbOpen && wentFull && !document.fullscreenElement) closeTrailer() });
     }
-    var vertical = PORTRAIT.matches;
-    var src = vertical ? btn.dataset.trailerVertical : btn.dataset.trailer;
-    lb.classList.toggle('is-vertical', vertical);
+    // the subtitled trailer exists only in 16:9, so a phone held upright plays it in the native
+    // full-screen player (rotate for full size) instead of a small strip in the middle of the screen
+    var phoneUpright = matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
+    var src = btn.dataset.trailer;
     if (lbVideo.getAttribute('src') !== src) lbVideo.src = src;
-    lastFocus = btn; lbOpen = true; sync();
+    lastFocus = btn; lbOpen = true; wentFull = false; sync();
     lb.classList.add('is-open'); document.documentElement.classList.add('cx-xh-lock');
     lb.querySelector('.cx-xh-lb-close').focus();
     lbVideo.currentTime = 0; var p = lbVideo.play(); if (p && p.catch) p.catch(function () {});
-    if (window.dataLayer) window.dataLayer.push({ event: 'hero_trailer_play', trailer_variant: vertical ? 'vertical' : 'horizontal' });
+    if (phoneUpright) {
+      try {
+        if (lbVideo.requestFullscreen) {
+          lbVideo.requestFullscreen().then(function () {
+            wentFull = true; if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+          }).catch(function () {});
+        } else if (lbVideo.webkitEnterFullscreen) { lbVideo.webkitEnterFullscreen(); wentFull = true }   // iPhone
+      } catch (e) {}
+    }
+    if (window.dataLayer) window.dataLayer.push({ event: 'hero_trailer_play', trailer_variant: phoneUpright ? 'phone-fullscreen' : 'lightbox' });
   }
   function closeTrailer() {
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     lbVideo.pause(); lb.classList.remove('is-open'); document.documentElement.classList.remove('cx-xh-lock');
     lbOpen = false; sync(); if (lastFocus) lastFocus.focus();
   }
