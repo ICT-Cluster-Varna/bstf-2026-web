@@ -27,6 +27,7 @@
   var AR = 382 / 364; // viewBox of the X mask (XURL below)
   var DIAMOND = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L100 50L50 100L0 50Z'/%3E%3C/svg%3E\")";
   var XURL = 'url("/images/connexus-x-mask.svg?v=20261201")';
+  var VEIL = .22; // how much of the moving loop shows outside the X at rest (0 = only inside the X)
 
   // ---------- background video ----------
   var userPaused = reduce || saveData, inView = true, lbOpen = false;
@@ -106,7 +107,8 @@
     var tx = rest.cx + (W / 2 - rest.cx) * mv, ty = rest.cy + (H / 2 - rest.cy) * mv;
     var R = Math.pow(seg(sp, .14, .4), 2) * Math.hypot(W, H) * 1.05;              // diamond opening
     var q = expoOut(seg(sp, .38, .48));                                           // whole frame by the end
-    setMask(XURL + ', ' + DIAMOND + ', linear-gradient(rgba(0,0,0,' + q + '), rgba(0,0,0,' + q + '))',
+    var a = VEIL + (1 - VEIL) * q;                                                // the loop shows faintly behind the whole section
+    setMask(XURL + ', ' + DIAMOND + ', linear-gradient(rgba(0,0,0,' + a + '), rgba(0,0,0,' + a + '))',
       w + 'px ' + h + 'px, ' + 2 * R + 'px ' + 2 * R + 'px, 100% 100%',
       (tx - w / 2) + 'px ' + (ty - h / 2) + 'px, ' + (tx - R) + 'px ' + (ty - R) + 'px, 0 0');
     portal.style.opacity = ie;
