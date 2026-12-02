@@ -27,7 +27,12 @@
   var AR = 382 / 364; // viewBox of the X mask (XURL below)
   var DIAMOND = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L100 50L50 100L0 50Z'/%3E%3C/svg%3E\")";
   var XURL = 'url("/images/connexus-x-mask.svg?v=20261201")';
-  var VEIL = .22; // how much of the moving loop shows outside the X at rest (0 = only inside the X)
+  // the loop fills the whole stage; .cx-xh-veil (blur + dark tint, strength in hero-x.css) covers it
+  // everywhere except the X and its opening diamond, so the video is sharp only inside the X
+  var veil = document.createElement('div');
+  veil.className = 'cx-xh-veil'; veil.setAttribute('aria-hidden', 'true');
+  portal.parentNode.insertBefore(veil, portal.nextSibling);
+  portal.style.webkitMaskImage = 'none'; portal.style.maskImage = 'none';
 
   // ---------- background video ----------
   var userPaused = reduce || saveData, inView = true, lbOpen = false;
@@ -79,11 +84,14 @@
   function expoInOut(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? Math.pow(2, 20 * x - 10) / 2 : (2 - Math.pow(2, -20 * x + 10)) / 2 }
   function expoOut(x) { return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x) }
   function backOut(x) { var c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+  // veil mask = whole stage minus (X + diamond): the full-frame layer on top is XOR-ed with the two below
   function setMask(img, size, pos) {
-    portal.style.webkitMaskImage = img; portal.style.maskImage = img;
-    portal.style.webkitMaskSize = size; portal.style.maskSize = size;
-    portal.style.webkitMaskPosition = pos; portal.style.maskPosition = pos;
+    veil.style.webkitMaskImage = img; veil.style.maskImage = img;
+    veil.style.webkitMaskSize = size; veil.style.maskSize = size;
+    veil.style.webkitMaskPosition = pos; veil.style.maskPosition = pos;
   }
+  veil.style.webkitMaskRepeat = 'no-repeat'; veil.style.maskRepeat = 'no-repeat';
+  veil.style.webkitMaskComposite = 'xor, source-over'; veil.style.maskComposite = 'exclude, add';
 
   var t0 = performance.now(), sp = 0, rest = null;
   function measure() {
@@ -107,10 +115,11 @@
     var tx = rest.cx + (W / 2 - rest.cx) * mv, ty = rest.cy + (H / 2 - rest.cy) * mv;
     var R = Math.pow(seg(sp, .14, .4), 2) * Math.hypot(W, H) * 1.05;              // diamond opening
     var q = expoOut(seg(sp, .38, .48));                                           // whole frame by the end
-    var a = VEIL + (1 - VEIL) * q;                                                // the loop shows faintly behind the whole section
-    setMask(XURL + ', ' + DIAMOND + ', linear-gradient(rgba(0,0,0,' + a + '), rgba(0,0,0,' + a + '))',
-      w + 'px ' + h + 'px, ' + 2 * R + 'px ' + 2 * R + 'px, 100% 100%',
-      (tx - w / 2) + 'px ' + (ty - h / 2) + 'px, ' + (tx - R) + 'px ' + (ty - R) + 'px, 0 0');
+    setMask('linear-gradient(#000, #000), ' + XURL + ', ' + DIAMOND,
+      '100% 100%, ' + w + 'px ' + h + 'px, ' + 2 * R + 'px ' + 2 * R + 'px',
+      '0 0, ' + (tx - w / 2) + 'px ' + (ty - h / 2) + 'px, ' + (tx - R) + 'px ' + (ty - R) + 'px');
+    veil.style.opacity = 1 - q;                                                   // gone once the video is full screen
+    veil.style.visibility = q > .999 ? 'hidden' : '';
     portal.style.opacity = ie;
 
     var out = expoOut(seg(sp, .02, .16));                                         // text exits fast

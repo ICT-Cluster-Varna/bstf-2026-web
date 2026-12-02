@@ -18,13 +18,18 @@
   column-gap: 4vw; padding: 84px max(48px, 6vw) 30px;
   background: radial-gradient(circle at 72% 46%, rgba(0, 205, 255, .16), transparent 42%), #04111d
 }
-/* the moving loop itself now shows faintly behind the section (VEIL in hero-x.js), so the still ghost stays hidden */
+/* the moving loop itself shows, blurred and dimmed, behind the section (.cx-xh-veil below), so the still ghost stays hidden */
 .cx-xh-ghost { display: none; position: absolute; inset: -40px; z-index: 0; opacity: .13; filter: blur(16px) saturate(.6);
   background: url('/images/hero-2027-poster.jpg?v=20261201') center / cover no-repeat }
 .cx-xh-portal { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
   -webkit-mask: url('/images/connexus-x-mask.svg?v=20261201') no-repeat 200vw 0 / 10px 10px;
   mask: url('/images/connexus-x-mask.svg?v=20261201') no-repeat 200vw 0 / 10px 10px }
 .cx-xh-portal video { width: 100%; height: 100%; object-fit: cover; display: block }
+/* outside the X: video out of focus and dimmed (15% shows through); the X is cut out of it by hero-x.js.
+   Created by hero-x.js right after .cx-xh-portal. */
+.cx-xh-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 72% 46%, rgba(0, 205, 255, .1), transparent 42%), rgba(4, 17, 29, .85);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px) }
 .cx-xh-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
   background: linear-gradient(180deg, rgba(4, 17, 29, .45), transparent 28%, transparent 60%, rgba(4, 17, 29, .8)) }
 
