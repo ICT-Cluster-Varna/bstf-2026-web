@@ -952,9 +952,9 @@
       } catch (e) {}
       return 'bg';
     })();
-    // ?edition=2027 (partners.html, ex sponsors.html, since 2026-10-22): the next edition has no
-    // exhibitors yet, so every stand is shown free, without logos, and can be
-    // reserved. Without it (partners-2026.html) the 2026 hall stays as it was.
+    // ?edition=2027 (partners.html, ex sponsors.html, since 2026-10-22): the next edition starts
+    // from an empty hall: only the stands in stands.js `exhibitors_2027` are taken,
+    // every other one is free and can be reserved. Without it (partners-2026.html) the 2026 hall stays as it was.
     // The parent also sends it as #edition=2027: servers with clean URLs
     // (npx serve) redirect floorplan3d_v2.html?... to /floorplan3d_v2 and drop
     // the query, but the browser keeps the fragment across that redirect.
@@ -1195,7 +1195,7 @@
   }
 }
   </script>
-  <script src="stands.js?v=20260928"></script>
+  <script src="stands.js?v=20261207-2"></script>
   <script src="bsmepa_logo.js?v=20260910-3"></script>
   <script src="toprentacar_logo.js?v=20260910-3"></script>
   <script src="electrohold_logo.js?v=20260910-3"></script>
@@ -1220,12 +1220,19 @@
   <script src="robotoplus_logo.js?v=20260916"></script>
   <script src="brainpp_logo.js?v=20260916"></script>
   <script src="urbo_logo.js?v=20260916"></script>
+  <script src="electrohold2027_logo.js?v=20261207"></script>
   <script>
-    // Empty hall: drop every 2026 exhibitor and every hardcoded sign-panel logo
-    // (each panel loader skips or never loads an empty src).
+    // 2027 hall: drop every 2026 exhibitor and every 2026 sign-panel logo
+    // (each panel loader skips or never loads an empty src). 2027 bookings come
+    // from stands.js `exhibitors_2027` and keep their `CX27_*_LOGO_SRC` logos.
     if (window.CX_EMPTY_HALL) {
-      window.STANDS_DATA.exhibitors = {};
-      Object.keys(window).forEach(function (k) { if (/_LOGO_SRC$/.test(k)) window[k] = ''; });
+      window.STANDS_DATA.exhibitors = window.STANDS_DATA.exhibitors_2027 || {};
+      // 2027 sign logos reused from 2026 (same artwork), aliased before the wipe below.
+      window.CX27_TOPRENTACAR_LOGO_SRC = window.TOPRENTACAR_LOGO_SRC;
+      // 2027 stand positions that differ from data.js.
+      var moves = window.STANDS_DATA.stand_moves_2027 || {};
+      (DATA.stands || []).forEach(function (s) { var mv = moves[s.n]; if (mv) { s.x = mv.x; s.y = mv.y; } });
+      Object.keys(window).forEach(function (k) { if (/_LOGO_SRC$/.test(k) && !/^CX27_/.test(k)) window[k] = ''; });
       // 2027 price list: an Expo booth is €2,500 (the 2026 archive hall keeps €1,700 from stands.js).
       Object.values(window.STANDS_DATA.stand_info).forEach(function (s) { if (s.tier === 'Expo') s.price = 2500; });
     }
@@ -2908,7 +2915,8 @@
         groups.stand.add(makeSignPanel(m6, img, { company: 'Top-Rent-A-Car', bg: '#0a3d6b', accent: '#3399ff' }));
         markDirty();
       };
-      img.src = window.TOPRENTACAR_LOGO_SRC;
+      // 2027 hall: same logo, stand moved next to 13 (stands.js `stand_moves_2027`).
+      img.src = window.CX_EMPTY_HALL ? window.CX27_TOPRENTACAR_LOGO_SRC : window.TOPRENTACAR_LOGO_SRC;
     })();
     // -- Stand 12 – Netpeak & PR Market logo on facade ------------------
     (() => {
@@ -2925,15 +2933,16 @@
     // -- Stand 13 – ElectroHold logo on facade ------------------
     (() => {
       const m13 = standMeshes.find(m => m.userData.n === 13);
-      // The white body is ElectroHold's 2026 look; the empty 2027 hall keeps the free-stand colour.
-      if (!m13 || window.CX_EMPTY_HALL) return;
+      // 2026 hall: "Електрохолд Продажби"; 2027 hall: "Електрохолд България" (booked 2026-12-07).
+      const src = window.CX_EMPTY_HALL ? window.CX27_ELECTROHOLD_LOGO_SRC : window.ELECTROHOLD_LOGO_SRC;
+      if (!m13 || !src) return;
       m13.material = new THREE.MeshLambertMaterial({ color: 0xffffff, roughness: 0.4, emissive: 0x444444, emissiveIntensity: 1.0 });
       const img = new Image();
       img.onload = () => {
         groups.stand.add(makeSignPanel(m13, img, { company: 'ElectroHold', bg: '#ffffff', accent: 'rgba(30,100,200,0.8)' }));
         markDirty();
       };
-      img.src = window.ELECTROHOLD_LOGO_SRC;
+      img.src = src;
     })();
 
     // -- Stand 7 – ENERGO-PRO (front + back) --

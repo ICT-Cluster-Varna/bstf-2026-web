@@ -62,6 +62,20 @@ window.STANDS_DATA = {
     34: { company: _EN ? 'BSMEPA' : 'ИАНМСП', logo: '../images/bsmepa_logo.svg?v=20260914', status: 'partner', website: 'https://sme.government.bg/', description: '' },
     35: { company: _EN ? 'BSMEPA' : 'ИАНМСП', logo: '../images/bsmepa_logo.svg?v=20260914', status: 'partner', website: 'https://sme.government.bg/', description: '' }
   },
+  // CONNEXUS 2027 hall (partners.html, ?edition=2027): replaces `exhibitors`
+  // there; the 2026 archive hall keeps the list above. 2027 bookings go here.
+  // The 3D sign of each stand is still hardcoded in floorplan3d_v2.html.
+  exhibitors_2027: {
+    6:  { company: 'Top-Rent-A-Car',                     logo: 'Logos/toprentacar.png?v=20260914',               status: 'partner',  website: '', description: '' },
+    13: { company: _EN ? 'Electrohold' : 'Електрохолд',   logo: 'Logos/ElectroHold_Logo_Bulgaria.svg?v=20261207', status: 'occupied', website: '', description: '' }
+  },
+  // 2027 hall only: stands placed elsewhere than in data.js (mm, same axes as
+  // data.js `stands`). The 2026 archive hall keeps the data.js positions.
+  stand_moves_2027: {
+    // Right of stand 13, same row, past the double door at x 66.3–67.7 m
+    // (spans 67.9–71.5 m, in front of plain wall; 2026-12-07).
+    6: { x: 69700, y: -13061.3 }
+  },
   stand_info: {
     1:  { tier: 'Stage Partner',  tierHex: '#8064A2', description: DESC_STAGE,  price: 18000, premium: true  },
     2:  { tier: 'Gold Partner',   tierHex: '#BF9000', description: DESC_GOLD,   price: 12000, premium: true  },
