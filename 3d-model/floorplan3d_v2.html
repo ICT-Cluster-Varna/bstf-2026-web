@@ -1328,9 +1328,9 @@
       function early() {
         if (Y27 || /[?&](edit=1|top=0|look=|fon=)/.test(location.search)) return;
         var S = PHONE ? 1024 : 2048, src = document.getElementById('cxMain').text, lamps = window.CXW && /cxLights/.test(src) && !/[?&]lights=0/.test(location.search), L = 'light/' + (!window.CXW ? 'top-' : lamps && /'top3-'/.test(src) ? 'top3-' : 'top2-');
-        [L + 'shell.json', L + 'floor-' + S + '.webp', L + 'walls-' + S + '.webp', L + 'air.webp', 'tex/marble-1024.webp', 'tex/stone-1024.webp', 'models/zones-furniture.glb.gz', 'models/stands-2026.glb.gz'].concat(lamps ? ['models/lights.glb.gz', 'light/lamp.webp', 'light/hall-walk.webp'] : []).forEach(function (u, i) {
+        [L + 'shell.json', L + 'floor-' + S + '.jpg', L + 'walls-' + S + '.jpg', L + 'air.jpg', 'tex/marble-1024.jpg', 'tex/stone-1024.jpg', 'models/zones-furniture.glb.gz', 'models/stands-2026.glb.gz'].concat(lamps ? ['models/lights.glb.gz', 'light/lamp.jpg', 'light/hall-walk.jpg'] : []).forEach(function (u, i) {
           if (i > 5 && i < 8 && /[?&](zones|bl)=0/.test(location.search)) return;
-          var l = document.createElement('link'); l.rel = 'preload'; l.as = /webp$/.test(u) ? 'image' : 'fetch'; l.crossOrigin = 'anonymous'; l.href = u + '?v=' + (i === 6 || i === 7 ? VERZ : VER); document.head.appendChild(l);
+          var l = document.createElement('link'); l.rel = 'preload'; l.as = /(jpg|png)$/.test(u) ? 'image' : 'fetch'; l.crossOrigin = 'anonymous'; l.href = u + '?v=' + (i === 6 || i === 7 ? VERZ : VER); document.head.appendChild(l);
         });
       }
       document.addEventListener('load', function (e) {
@@ -1734,25 +1734,25 @@
     // (~980 KB that blocked the first frame and was fetched even by the 2027
     // hall). Same origin, so the canvas texture is not tainted. The 2027 hall
     // blanks every non-CX27 entry below before anything is requested.
-    window.ALSO_LOGO_SRC = 'Logos/sign/also.webp?v=20261215';
+    window.ALSO_LOGO_SRC = 'Logos/sign/also.png?v=20261215';
     window.ARCFUND_LOGO_SRC = 'Logos/sign/arcfund.svg?v=20261215';
-    window.ARDES_LOGO_SRC = 'Logos/sign/ardes.webp?v=20261215';
-    window.BRAINPP_LOGO_SRC = 'Logos/sign/brainpp.webp?v=20261215';
+    window.ARDES_LOGO_SRC = 'Logos/sign/ardes.png?v=20261215';
+    window.BRAINPP_LOGO_SRC = 'Logos/sign/brainpp.png?v=20261215';
     window.BSMEPA_LOGO_SRC = 'Logos/sign/bsmepa.svg?v=20261215';
-    window.DXC_LOGO_SRC = 'Logos/sign/dxc.webp?v=20261215';
+    window.DXC_LOGO_SRC = 'Logos/sign/dxc.png?v=20261215';
     window.CX27_ELECTROHOLD_LOGO_SRC = 'Logos/sign/electrohold-2027.svg?v=20261215';
     window.ELECTROHOLD_LOGO_SRC = 'Logos/sign/electrohold.svg?v=20261215';
-    window.ENERGOPRO_LOGO_SRC = 'Logos/sign/energopro.webp?v=20261215';
+    window.ENERGOPRO_LOGO_SRC = 'Logos/sign/energopro.png?v=20261215';
     window.FSAS_LOGO_SRC = 'Logos/sign/fsas.svg?v=20261215';
     window.MICROSOFT_LOGO_SRC = 'Logos/sign/microsoft.svg?v=20261215';
     window.NETPEAK_LOGO_SRC = 'Logos/sign/netpeak.svg?v=20261215';
-    window.POSTBANK_LOGO_SRC = 'Logos/sign/postbank.webp?v=20261215';
-    window.ROBOTOPLUS_LOGO_SRC = 'Logos/sign/robotoplus.webp?v=20261215';
+    window.POSTBANK_LOGO_SRC = 'Logos/sign/postbank.png?v=20261215';
+    window.ROBOTOPLUS_LOGO_SRC = 'Logos/sign/robotoplus.png?v=20261215';
     window.SAMSUNG_LOGO_SRC = 'Logos/sign/samsung.png?v=20261215';
-    window.SISTECHNOLOGY_LOGO_SRC = 'Logos/sign/sistechnology.webp?v=20261215';
+    window.SISTECHNOLOGY_LOGO_SRC = 'Logos/sign/sistechnology.png?v=20261215';
     window.TID_LOGO_SRC = 'Logos/sign/tid.png?v=20261215';
-    window.TOPRENTACAR_LOGO_SRC = 'Logos/sign/toprentacar.webp?v=20261215';
-    window.URBO_LOGO_SRC = 'Logos/sign/urbo.webp?v=20261215';
+    window.TOPRENTACAR_LOGO_SRC = 'Logos/sign/toprentacar.png?v=20261215';
+    window.URBO_LOGO_SRC = 'Logos/sign/urbo.png?v=20261215';
   </script>
   <script>
     // ==== UX-W1 A8: card/list logos that live in the site's ../images/ (stands 1, 14, 15,
@@ -1760,7 +1760,7 @@
     // (model served without the site around it). Caught in the capture phase so the
     // card's own onerror (initials "A&") never runs for them. ====
     (function () {
-      var FB = { 'partner-ardes.png': 'Logos/sign/ardes.webp?v=20261215', 'partner-samsung.png': 'Logos/sign/samsung.png?v=20261215',
+      var FB = { 'partner-ardes.png': 'Logos/sign/ardes.png?v=20261215', 'partner-samsung.png': 'Logos/sign/samsung.png?v=20261215',
                  'ARCF_logo.svg': 'Logos/sign/arcfund.svg?v=20261215', 'bsmepa_logo.svg': 'Logos/sign/bsmepa.svg?v=20261215' };
       document.addEventListener('error', function (ev) {
         var img = ev.target;
@@ -8905,7 +8905,7 @@
       const V = '?v=20261218', NEAR = 15;
       const SRC = { 1: 'logo', 4: '2-187', 6: '2-76', 7: '2-152', 8: 'logo', 9: 'logo', 10: 'logo', 11: 'logo', 12: 'logo', 13: 'logo', 14: 'logo', 15: 'logo', 16: 'logo', 17: '2-176' };
       // 18-35: the shared CONNEXUS / BSMEPA backwall of the SME stands, one file for all of them (photo 2-189, the table and chairs in front taken out)
-      const SME = 'stand-sme.webp?v=20261218', shared = {}; for (let n = 18; n <= 35; n++) SRC[n] = '2-189';
+      const SME = 'stand-sme.jpg?v=20261218', shared = {}; for (let n = 18; n <= 35; n++) SRC[n] = '2-189';
       const st = {};                                       // n -> { m, tex, plane, panels, on }
       for (const n in SRC) { const m = standMeshes.find(s => String(s.userData.n) === n); if (m) st[n] = { m }; }
       let loading = false;
@@ -8958,7 +8958,7 @@
         }
         if (best === null || loading) return;
         const s = st[best]; loading = true;
-        const file = +best >= 18 ? SME : 'stand' + String(best).padStart(2, '0') + '.webp' + V;
+        const file = +best >= 18 ? SME : 'stand' + String(best).padStart(2, '0') + '.jpg' + V;
         if (shared[file]) { loading = false; s.tex = shared[file]; build(s); s.on = undefined; show(s, true); return; }
         loader.load('Logos/stands2026/' + file, tex => {
           loading = false; if (file === SME) shared[file] = tex;
@@ -10661,7 +10661,7 @@
       // ---- 4. in the page ----
       if (LM.state === 'off') return;
       const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-      // test only (local server): ?lmurl=/out/x.webp&lmr=1 loads another bake
+      // test only (local server): ?lmurl=/out/x.jpg&lmr=1 loads another bake
       const QURL = LOCAL && (/[?&]lmurl=([^&]+)/.exec(Q) || [])[1], QR = LOCAL && +((/[?&]lmr=([\d.]+)/.exec(Q) || [])[1] || 0);
       const QRAW = LOCAL && /[?&]lmraw=1\b/.test(Q);   // test only: the light map alone, on white
       const PHONE = _isMobile || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || navigator.userAgent));
@@ -10692,7 +10692,7 @@
         wood: () => ({ map: wallWoodTex }), base: () => ({ color: 0x1A1208 }), rail: () => ({ color: 0xC9A040 }),
         marble: () => {
           if (!window.__cxBl) return { map: wallMarbleTex, color: 0xe4e4e2 };
-          const t = new THREE.TextureLoader().load('tex/marble-1024.webp?v=20261217', markDirty);   // white slabs with veins, as on the photos
+          const t = new THREE.TextureLoader().load('tex/marble-1024.jpg?v=20261217', markDirty);   // white slabs with veins, as on the photos
           t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(0.55, 0.55); t.anisotropy = _ANISO;
           return { map: t, color: 0xf2f2f0 };
         },
@@ -10749,7 +10749,7 @@
         const bad = checkLayout(lay); if (bad.length) { LM.state = 'error'; LM.error = 'layout ' + bad.join(' '); return; }
         LM.stats.layoutMs = Math.round(performance.now() - t0);
         if (QUV) { tex = uvTexture(lay); build(tex, lay); LM.state = 'ready'; markDirty(); return; }
-        const url = QURL ? decodeURIComponent(QURL) : 'light/foyer-east-' + (window.__cxBl ? (window.__cxBl.ed27 ? '2027-' : '2026-') : '') + (PHONE || window.CX_LITE ? 1024 : 2048) + '.webp?v=' + (window.__cxBl ? (window.__cxBl.ed27 ? '20261219b' : '20261218') : VER);
+        const url = QURL ? decodeURIComponent(QURL) : 'light/foyer-east-' + (window.__cxBl ? (window.__cxBl.ed27 ? '2027-' : '2026-') : '') + (PHONE || window.CX_LITE ? 1024 : 2048) + '.jpg?v=' + (window.__cxBl ? (window.__cxBl.ed27 ? '20261219b' : '20261218') : VER);
         LM.url = url;
         new THREE.TextureLoader().load(url, t => {
           t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; t.anisotropy = 1;   // light changes slowly: no anisotropic filtering
@@ -10878,13 +10878,13 @@
       async function run() {
         st.state = 'loading'; const t0 = performance.now();
         try {
-          const [wood, fibre, plaster] = await Promise.all([img('wood-1024.webp'), img('carpet-fibre-512.webp'), img('plaster-256.webp')]);
+          const [wood, fibre, plaster] = await Promise.all([img('wood-1024.jpg'), img('carpet-fibre-512.jpg'), img('plaster-256.jpg')]);
           redraw(wallWoodTex, (g, w, h) => g.drawImage(wood, 0, 0, w, h));
           if (floorMat && floorMat.map) overlay(floorMat.map, fibre, 8, 0.55);         // 5 m tile -> 0.6 m of pile per repeat
           const cm = ceilGrp && ceilGrp.userData.mats[0];
           if (cm && cm.map) overlay(cm.map, plaster, 1, 0.28);
           if (FULL) {
-            const [nrm, rgh] = await Promise.all([img('wood-nrm-1024.webp'), img('wood-rgh-512.webp')]);
+            const [nrm, rgh] = await Promise.all([img('wood-nrm-1024.jpg'), img('wood-rgh-512.jpg')]);
             const mk = (i) => { const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = _ANISO; t.needsUpdate = true; return t; };
             wallWoodMat.normalMap = mk(nrm); wallWoodMat.normalScale.set(0.9, 0.9);
             wallWoodMat.roughnessMap = mk(rgh); wallWoodMat.roughness = 0.72;
@@ -12057,7 +12057,7 @@
     // Registration, stands 2-5, roll-ups, lounge, wall facings and chandeliers: real meshes with the light baked
     // per vertex (tools/foyer.py). The old boxes stay in the scene for clicks, search and walking; they are only
     // skipped while drawing. Both editions since 2026-12-19 (2027 has its own file without the 2026 objects), never in the editor. ?bl=0 = the old look; it also stays if a file is missing.
-    // The stand prints are one picture, models/foyer-stands.webp: 2 x 2 fields in the order 2, 3 / 4, 5.
+    // The stand prints are one picture, models/foyer-stands.jpg: 2 x 2 fields in the order 2, 3 / 4, 5.
     (() => {
       const BL = window.__cxBl; if (!BL) return;
       const T = THREE, VER = '20261218', PHONE = _isMobile || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || navigator.userAgent)), SMALL = PHONE || window.CX_LITE;
@@ -12110,7 +12110,7 @@
       let grp = null, top = null, started = false;
       // not part of the first load: phones fetch it at the first touch, computers once the page has settled
       const start = BL.start = () => { if (started) return; started = true; BL.state = 'loading'; (async () => {
-        const [f, stands, props, marble] = await Promise.all([readGlb(BL.ed27 ? 'models/foyer-east-2027.glb.gz?v=20261219b' : 'models/foyer-east.glb.gz?v=' + VER), BL.ed27 ? null : tex('models/foyer-stands' + (SMALL ? '-1024' : '') + '.webp?v=' + VER), tex('models/foyer-props.webp?v=' + VER), tex('tex/marble-1024.webp?v=' + VER)]);   // 2027: no stand prints
+        const [f, stands, props, marble] = await Promise.all([readGlb(BL.ed27 ? 'models/foyer-east-2027.glb.gz?v=20261219b' : 'models/foyer-east.glb.gz?v=' + VER), BL.ed27 ? null : tex('models/foyer-stands' + (SMALL ? '-1024' : '') + '.jpg?v=' + VER), tex('models/foyer-props.jpg?v=' + VER), tex('tex/marble-1024.jpg?v=' + VER)]);   // 2027: no stand prints
         U.cxR.value = f.g.extras.R * GAIN;
         const G = new T.Group(); G.name = 'cxBlender';
         f.g.nodes.forEach(n => {
@@ -12287,7 +12287,7 @@
       bg0 = window.CX_BG || 0; window.CX_BG = BG;   // the dark backdrop from the first frame
       (async () => {
         const S = SMALL ? 1024 : 2048, v = '?v=' + VER;
-        const [j, f, w, a, st, sl] = await Promise.all([fetch(DIR + SET + 'shell.json' + v).then(r => { if (!r.ok) throw new Error('top-shell ' + r.status); return r.json(); }), tex(DIR + SET + 'floor-' + S + '.webp' + v, 1), tex(DIR + SET + 'walls-' + S + '.webp' + v, 1), tex(DIR + SET + 'air.webp' + v, 1), tex('tex/marble-1024.webp' + v, 1), tex('tex/stone-1024.webp' + v, 1)]);
+        const [j, f, w, a, st, sl] = await Promise.all([fetch(DIR + SET + 'shell.json' + v).then(r => { if (!r.ok) throw new Error('top-shell ' + r.status); return r.json(); }), tex(DIR + SET + 'floor-' + S + '.jpg' + v, 1), tex(DIR + SET + 'walls-' + S + '.jpg' + v, 1), tex(DIR + SET + 'air.jpg' + v, 1), tex('tex/marble-1024.jpg' + v, 1), tex('tex/stone-1024.jpg' + v, 1)]);
         w.generateMipmaps = false; w.minFilter = T.LinearFilter; st.wrapS = st.wrapT = T.MirroredRepeatWrapping; st.anisotropy = _ANISO; f.anisotropy = 4;
         U.cxTF.value = f; U.cxTW.value = w; U.cxTA.value = a; U.cxTStone.value = st; sl.wrapS = sl.wrapT = T.RepeatWrapping; sl.anisotropy = _ANISO; U.cxTSlab.value = sl; U.cxTWood.value = wallWoodTex;
         TP.R = [j.R.floor, j.R.walls, j.R.air]; U.cxTBox.value.fromArray(j.box);
@@ -12375,7 +12375,7 @@
       function load() {
         if (loading) return; loading = true; WL.state = 'loading'; const v = '?v=' + VER;
         Promise.all([fetch('light/walk-shell.json' + v).then(r => { if (!r.ok) throw new Error('walk-shell ' + r.status); return r.json(); }),
-          new Promise((ok, no) => new T.TextureLoader().load('light/walk-walls-' + (SMALL ? 2048 : 4096) + '.webp' + v, ok, undefined, () => no(new Error('walk-walls'))))])
+          new Promise((ok, no) => new T.TextureLoader().load('light/walk-walls-' + (SMALL ? 2048 : 4096) + '.jpg' + v, ok, undefined, () => no(new Error('walk-walls'))))])
           .then(([j, t]) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = _ANISO; build(j, t); })
           .catch(e => { WL.state = 'error'; WL.error = String(e); console.warn('CX-WALKLIGHT', e); });
       }
@@ -12473,7 +12473,7 @@
       const T = THREE, VER = '20261221b', SMALL = _isMobile || window.CX_LITE || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || navigator.userAgent));
       const FC = window.__cxFC = { state: 'idle', k: 0.6, kc: 0.7 }, BG = [-8.2, 27, 1.8, 15.6];
       let F = null, C = null, loading = false;
-      const tex = n => new Promise((ok, no) => new T.TextureLoader().load('light/walk-' + n + '-' + (SMALL ? 2048 : 4096) + '.webp?v=' + VER, t => { t.colorSpace = T.NoColorSpace; t.anisotropy = _ANISO; ok(t); }, undefined, () => no(new Error('walk-' + n))));
+      const tex = n => new Promise((ok, no) => new T.TextureLoader().load('light/walk-' + n + '-' + (SMALL ? 2048 : 4096) + '.jpg?v=' + VER, t => { t.colorSpace = T.NoColorSpace; t.anisotropy = _ANISO; ok(t); }, undefined, () => no(new Error('walk-' + n))));
       function plane(j, t, y, down, kk) {
         const [x0, x1, z0, z1] = j.box, g = new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(down ? Math.PI / 2 : -Math.PI / 2).translate((x0 + x1) / 2, y, (z0 + z1) / 2);
         const m = new T.ShaderMaterial({ uniforms: { map: { value: t }, box: { value: new T.Vector4(...j.box) }, bg: { value: new T.Vector4(...BG) }, s: { value: j.scale }, k: { value: 1 } },
@@ -12646,8 +12646,8 @@
 
     // ==== CX-LIGHTS: light fittings modelled in Blender and their light (2026-12-17) ====
     // models/lights.glb.gz (tools/lights.py): wall lamps, moving heads on bars, sunk light lines, tracks, double spots, light
-    // ceilings. Every kind is one instanced mesh. light/lamp.webp = the light and contact shadow of one wall lamp,
-    // light/hall-walk.webp = the light on the walls and the ceiling of hall Bulgaria; both baked, no scene lights are added.
+    // ceilings. Every kind is one instanced mesh. light/lamp.jpg = the light and contact shadow of one wall lamp,
+    // light/hall-walk.jpg = the light on the walls and the ceiling of hall Bulgaria; both baked, no scene lights are added.
     // The old fittings stay in the scene and are only skipped while drawing. Both editions since 2026-12-19, never in the editor.
     // ?lights=0 = the old fittings; they also stay if a file is missing, with ?walls=0 (the lamps sit on the walls of the
     // hotel's plan) and from above without its baked light (?top=0).
@@ -12792,7 +12792,7 @@
 
       const tex = url => new Promise((ok, no) => new T.TextureLoader().load(url, ok, undefined, () => no(new Error(url))));
       (async () => {
-        const [f, a, b] = await Promise.all([BL.readGlb('models/lights.glb.gz?v=' + VER), tex('light/lamp.webp?v=' + VER), tex('light/hall-walk.webp?v=' + VER)]);
+        const [f, a, b] = await Promise.all([BL.readGlb('models/lights.glb.gz?v=' + VER), tex('light/lamp.jpg?v=' + VER), tex('light/hall-walk.jpg?v=' + VER)]);
         build(f, a, b); LT.group = G; LT.old = old; LT.state = 'ready'; markDirty();
       })().catch(e => { LT.state = 'error'; LT.error = String(e); console.warn('CX-LIGHTS', e); });
 
@@ -12815,7 +12815,7 @@
 
     // ==== UX-W6b: the moving heads' light on the ceiling of hall Bulgaria (2026-12-18, owner; day-1_0067/0083/0085/0092) ====
     // In the photos the heads throw crossed blue streaks on the dark ceiling. Baked in Blender (tools/ceil_x.py) from the
-    // heads of CX-LIGHTS heads() that turn up (2 a bar, a 4-facet prism): light/hall-ceil-x.webp = brightness ^ (1 / 2.2) over the ceiling of light/hall-walk
+    // heads of CX-LIGHTS heads() that turn up (2 a bar, a 4-facet prism): light/hall-ceil-x.jpg = brightness ^ (1 / 2.2) over the ceiling of light/hall-walk
     // (x -8.25..26.75, z 2.1..15.7). Drawn added on the ceiling, walk only (ceilGrp), fades with it, named cxLights-* so it
     // goes with the new fittings (?lights=0, before they load, if the file is missing).
     (() => {
@@ -12827,10 +12827,10 @@
       const m = new T.MeshBasicMaterial({ color: new T.Color(0.17, 0.46, 1.0).multiplyScalar(0.45), transparent: true, opacity: ceilGrp.userData.mats[0].opacity, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24 });   // in front of the ceiling (it has -2/-8)
       ceilGrp.userData.mats.push(m);
       const o = new T.Mesh(geo, m); o.position.set((X0 + X1) / 2, Y, (Z0 + Z1) / 2); o.name = 'cxLights-ceilX'; o.renderOrder = 3; o.raycast = () => {}; o.userData.cxNoBatch = true; o.visible = false; ceilGrp.add(o);
-      new T.TextureLoader().load('light/hall-ceil-x.webp?v=20261218', t => {
+      new T.TextureLoader().load('light/hall-ceil-x.jpg?v=20261218', t => {
         t.colorSpace = T.SRGBColorSpace; m.map = t; m.needsUpdate = true;
         const w = setInterval(() => { if (LT.state === 'loading') return; clearInterval(w); o.visible = LT.state === 'ready'; markDirty(); }, 400);
-      }, undefined, () => console.warn('UX-W6b: light/hall-ceil-x.webp'));
+      }, undefined, () => console.warn('UX-W6b: light/hall-ceil-x.jpg'));
     })();
     // ==== /UX-W6b ====
 
