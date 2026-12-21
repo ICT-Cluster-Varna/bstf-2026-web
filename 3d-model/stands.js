@@ -40,7 +40,7 @@ window.STANDS_DATA = {
     13: { company: 'Electrohold',                        logo: 'Logos/ElectroHold_Logo_Sales.svg?v=20260914',    status: 'occupied', website: '', description: '' },
         11: { company: _EN ? 'T&D Engineering' : 'ТиД Инженеринг ЕООД', logo: 'Logos/tid-engineering.png?v=20260914', status: 'occupied', website: 'https://www.tid-engineering.bg/', description: '' },
     14: { company: 'ARC Fund',                           logo: '../images/ARCF_logo.svg?v=20260914',             status: 'partner',  website: 'https://arcfund.net/bg/', description: '' },
-    15: { company: 'ARC Fund',                           logo: '../images/ARCF_logo.svg?v=20260914',             status: 'partner',  website: 'https://arcfund.net/bg/', description: '' },
+    15: { company: 'SustainX Hub (ARC Fund)',            logo: '../images/ARCF_logo.svg?v=20260914',             status: 'partner',  website: 'https://arcfund.net/bg/', description: '' },
     16: { company: 'Postbank',                          logo: 'Logos/postbank.png?v=20260914',       status: 'occupied', website: '', description: '' },
     17: { company: _EN ? 'BSMEPA' : 'ИАНМСП', logo: '../images/bsmepa_logo.svg?v=20260914', status: 'partner', website: 'https://sme.government.bg/', description: '' },
     18: { company: _EN ? 'BSMEPA' : 'ИАНМСП', logo: '../images/bsmepa_logo.svg?v=20260914', status: 'partner', website: 'https://sme.government.bg/', description: '' },
@@ -72,9 +72,11 @@ window.STANDS_DATA = {
   // 2027 hall only: stands placed elsewhere than in data.js (mm, same axes as
   // data.js `stands`). The 2026 archive hall keeps the data.js positions.
   stand_moves_2027: {
-    // Right of stand 13, same row, past the double door at x 66.3–67.7 m
-    // (spans 67.9–71.5 m, in front of plain wall; 2026-12-07).
-    6: { x: 69700, y: -13061.3 }
+    // Owner 2026-12-14: Top-Rent-A-Car LEFT of the WC doors (opposite Leonidas,
+    // where TOP Mobility stood in 2026), Electrohold right of them; both nudged
+    // clear of the WC opening x 57.93–62.07 m.
+    6:  { x: 56144, y: -13101.5 },
+    13: { x: 63300, y: -13061.3 }
   },
   stand_info: {
     1:  { tier: 'Stage Partner',  tierHex: '#8064A2', description: DESC_STAGE,  price: 18000, premium: true  },
