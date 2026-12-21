@@ -307,6 +307,12 @@ body.page-exit{opacity:0;transition:opacity 0.12s ease-in}
 .fp-fs:hover{background:var(--teal)}
 .fp-stage.active .fp-fs{display:flex}
 .fp-stage:fullscreen{height:100%;aspect-ratio:auto;border-radius:0}
+.fp-stage:-webkit-full-screen{height:100%;aspect-ratio:auto;border-radius:0}
+/* iPhone Safari has no element fullscreen: the stage covers the screen instead (2026-12-21) */
+.fp-stage.fp-pseudo-fs{position:fixed;inset:0;z-index:250;width:auto;height:auto;min-height:0;aspect-ratio:auto;border-radius:0;box-shadow:none}
+html.fp-noscroll,html.fp-noscroll body{overflow:hidden}
+.fp-pseudo-host{transform:none!important;animation:none!important}
+.fp-pseudo-fs .fp-fs{top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
 @media(max-width:768px){
   .floor-plan-wrap{padding:8px;border-radius:18px}
   .fp-stage{border-radius:12px}
@@ -1163,17 +1169,35 @@ window.addEventListener('pageshow',function(e){if(e.persisted)window.location.re
     stage.appendChild(iframe);
     stage.classList.add('active');
     // Auto-enter fullscreen on click (valid user gesture)
-    var el = stage;
-    if (el.requestFullscreen) { el.requestFullscreen().catch(function(){}); }
-    else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
-    else if (el.mozRequestFullScreen) { el.mozRequestFullScreen(); }
+    enterFs();
     var poster = stage.querySelector('.fp-poster');
     setTimeout(function() { if (poster) poster.remove(); if (act.parentNode) act.remove(); }, 700);
   });
 
+  // Fullscreen: the real API where there is one (webkit prefix on iPad / older Safari);
+  // iPhone Safari has none, so the stage is pinned over the whole screen instead.
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function isFs() { return !!fsEl() || stage.classList.contains('fp-pseudo-fs'); }
+  function setPseudo(on) {
+    stage.classList.toggle('fp-pseudo-fs', on);
+    // the reveal animation leaves a transform on the wrapper, which would pin the stage to it instead of the screen
+    for (var p = stage.parentElement; p && p !== document.body; p = p.parentElement) p.classList.toggle('fp-pseudo-host', on);
+    document.documentElement.classList.toggle('fp-noscroll', on);
+  }
+  function enterFs() {
+    if (stage.requestFullscreen) { var p = stage.requestFullscreen(); if (p && p.catch) p.catch(function () { setPseudo(true); }); }
+    else if (stage.webkitRequestFullscreen) { stage.webkitRequestFullscreen(); }
+    else { setPseudo(true); }
+  }
+  function exitFs() {
+    if (stage.classList.contains('fp-pseudo-fs')) { setPseudo(false); return; }
+    if (document.exitFullscreen && document.fullscreenElement) { document.exitFullscreen(); }
+    else if (document.webkitExitFullscreen && document.webkitFullscreenElement) { document.webkitExitFullscreen(); }
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && stage.classList.contains('fp-pseudo-fs')) setPseudo(false); });
+
   if (fsBtn) fsBtn.addEventListener('click', function() {
-    if (document.fullscreenElement) { document.exitFullscreen(); }
-    else if (stage.requestFullscreen) { stage.requestFullscreen(); }
+    if (isFs()) exitFs(); else enterFs();
   });
 
   // Bridge: "Резервирай щанд" inside the 3D viewer opens the exhibitor inquiry modal.
@@ -1181,7 +1205,7 @@ window.addEventListener('pageshow',function(e){if(e.persisted)window.location.re
     if (ev.origin !== window.location.origin) return;
     var d = ev.data || {};
     if (d.type === 'bstf3d' && d.action === 'reserveStand') {
-      if (document.fullscreenElement) { document.exitFullscreen(); }
+      if (isFs()) exitFs();
       openModal('exhibitor-modal');
       var tierSel = document.getElementById('exhibitor-tier');
       if (tierSel) tierSel.value = 'expo';
