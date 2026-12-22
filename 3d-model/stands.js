@@ -72,12 +72,21 @@ window.STANDS_DATA = {
   // 2027 hall only: stands placed elsewhere than in data.js (mm, same axes as
   // data.js `stands`). The 2026 archive hall keeps the data.js positions.
   stand_moves_2027: {
-    // Owner 2026-12-14: Top-Rent-A-Car LEFT of the WC doors (opposite Leonidas,
-    // where TOP Mobility stood in 2026), Electrohold right of them; both nudged
-    // clear of the WC opening x 57.93–62.07 m.
-    6:  { x: 56144, y: -13101.5 },
+    // Owner 2026-12-21: Top-Rent-A-Car to the RIGHT of Electrohold, as in the
+    // pre-sale plan (was left of the WC doors since 2026-12-14). Same line as 13,
+    // 1 m gap ("малко повече разстояние"): 13 spans x 62.25–64.35 m, 6 spans
+    // 65.35–68.87 m. Electrohold stays clear of the WC opening x 57.93–62.07 m.
+    6:  { x: 67110, y: -13061.3 },
     13: { x: 63300, y: -13061.3 }
   },
+  // 2027 hall only: new stands (mm, same fields as data.js `stands`).
+  // 36: where the Leonidas counter stood in 2026, in front of the restaurant
+  // doors (owner 2026-12-21: no Leonidas booking for 2027, the spot is a free
+  // stand like the others). Same size as stand 13; x 55.35–57.45 m, y -17.47 to
+  // -18.43 m, clear of the walled alcove to its west (ends at x 55.35 m).
+  stands_added_2027: [
+    { n: 36, x: 56400, y: -17950, w: 2092.5, d: 962.2 }
+  ],
   stand_info: {
     1:  { tier: 'Stage Partner',  tierHex: '#8064A2', description: DESC_STAGE,  price: 18000, premium: true  },
     2:  { tier: 'Gold Partner',   tierHex: '#BF9000', description: DESC_GOLD,   price: 12000, premium: true  },
@@ -113,6 +122,7 @@ window.STANDS_DATA = {
     32: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },
     33: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },
     34: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },
-    35: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false }
+    35: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },
+    36: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false }   // 2027 hall only
   }
 };

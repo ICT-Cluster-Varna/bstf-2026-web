@@ -1727,7 +1727,7 @@
   }
 }
   </script>
-  <script src="stands.js?v=20261215"></script>
+  <script src="stands.js?v=20261222"></script>
   <script>
     // Stand sign logos (3D texture sources). Plain image files in Logos/sign/
     // since 2026-12-09: they were base64 data: URIs in 21 *_logo.js scripts
@@ -1848,6 +1848,10 @@
       // 2027 stand positions that differ from data.js.
       var moves = window.STANDS_DATA.stand_moves_2027 || {};
       (DATA.stands || []).forEach(function (s) { var mv = moves[s.n]; if (mv) { s.x = mv.x; s.y = mv.y; } });
+      // 2027 hall only: stands that did not exist in 2026 (stands.js `stands_added_2027`).
+      (window.STANDS_DATA.stands_added_2027 || []).forEach(function (a) {
+        if (!(DATA.stands || []).some(function (s) { return s.n === a.n; })) DATA.stands.push({ n: a.n, color: 'green', x: a.x, y: a.y, w: a.w, d: a.d });
+      });
       Object.keys(window).forEach(function (k) { if (/_LOGO_SRC$/.test(k) && !/^CX27_/.test(k)) window[k] = ''; });
       // 2027 price list: an Expo booth is €2,500 (the 2026 archive hall keeps €1,700 from stands.js).
       Object.values(window.STANDS_DATA.stand_info).forEach(function (s) { if (s.tier === 'Expo') s.price = 2500; });
@@ -2253,48 +2257,52 @@
     let floorMat = null, floorPlanMat = null;
 
     // -- Swirl carpet (foyer and corridors) -------------------------------
-    // 2026 photos (day-1_0025, day-2_0151): a dark warm grey-brown ground with
-    // thin off-white contour lines of varying width. The height field is a sum
-    // of sin(a·x + b·y + φ) terms with integer a, b, so it tiles seamlessly;
-    // sin(A + B) = sinA·cosB + cosA·sinB lets every term be read from per-row
-    // and per-column tables, so the 1024² texture needs no trig per pixel
-    // (it was ~6.3 M sin() calls at start-up).
+    // 2026-12-22, matched to the photos (day-2_0321, day-1_0025): a charcoal ground
+    // with wide off-white strokes that swell and thin out around long ovals (it was
+    // beige with hairlines). The height field is a sum of sin(a·x + b·y + φ) terms
+    // with integer a, b, so it tiles; the sines come from per-row / per-column tables.
+    // A stroke is one contour of that field; its width is set in metres (8 mm - 7 cm),
+    // so it does not collapse where the field is steep. Computers draw 2048 px: a
+    // quick 1024 px pass at start-up, the full one with the other textures (CX-PBR).
     (function () {
-      const SZ = _isMobile ? 512 : 1024;
+      const SZ = _isMobile ? 1024 : 2048;
       const fc = document.createElement('canvas'); fc.width = fc.height = SZ;
       const ctx = fc.getContext('2d');
       const T = Math.PI * 2;
-      // [a, b, phase, amplitude] — height field; second list modulates line width
-      const TERMS = [[1, 1, .70, .28], [2, -1, 1.40, .22], [1, 3, 2.80, .16], [3, 2, .35, .12], [2, 3, 4.20, .09], [3, -2, 1.05, .05], [5, 1, 2.2, .035], [1, -5, .6, .03]];
-      const WTERMS = [[1, -2, .3, .5], [2, 1, 1.9, .5]];
-      const tab = (terms) => terms.map(([a, b, ph]) => {
-        const sx = new Float32Array(SZ), cx = new Float32Array(SZ), sy = new Float32Array(SZ), cy = new Float32Array(SZ);
-        for (let i = 0; i < SZ; i++) {
-          sx[i] = Math.sin(a * T * i / SZ + ph); cx[i] = Math.cos(a * T * i / SZ + ph);
-          sy[i] = Math.sin(b * T * i / SZ); cy[i] = Math.cos(b * T * i / SZ);
+      const TERMS = [[1, 0, .40, .22], [1, 2, .70, .30], [2, -1, 1.40, .30], [2, 2, 2.70, .16], [3, 1, .62, .16], [-1, 3, 4.20, .16], [4, -2, 1.05, .06]];   // [a, b, phase, amplitude]
+      const WTERMS = [[1, -2, .3, .6], [3, 1, 1.9, .5], [2, 3, .9, .5]];   // the stroke width
+      const CONT = 6;                                   // strokes per unit of height
+      function rugRows(N, y0, y1) {                     // rows y0..y1 of an N px tile
+        const tab = terms => terms.map(([a, b, ph, A]) => {
+          const sx = new Float32Array(N), cx = new Float32Array(N);
+          for (let i = 0; i < N; i++) { sx[i] = Math.sin(a * T * i / N + ph); cx[i] = Math.cos(a * T * i / N + ph); }
+          return { sx, cx, a: a * A, b: b * A, bb: b, A };
+        });
+        const H = tab(TERMS), Q = tab(WTERMS), nh = H.length, nq = Q.length;
+        const img = new ImageData(N, y1 - y0), pd = img.data, kg = T * CONT / N, px = N / 5;
+        for (let y = y0, i = 0; y < y1; y++) {
+          for (const L of [H, Q]) for (const t of L) { t.s = Math.sin(t.bb * T * y / N); t.c = Math.cos(t.bb * T * y / N); }
+          for (let x = 0; x < N; x++, i += 4) {
+            let h = 0, gx = 0, gy = 0, w = 0;
+            for (let k = 0; k < nh; k++) { const t = H[k], S1 = t.sx[x] * t.c + t.cx[x] * t.s, C1 = t.cx[x] * t.c - t.sx[x] * t.s; h += S1 * t.A; gx += C1 * t.a; gy += C1 * t.b; }
+            for (let k = 0; k < nq; k++) { const t = Q[k]; w += (t.sx[x] * t.c + t.cx[x] * t.s) * t.A; }
+            const v = h * CONT, d = Math.abs(v - Math.floor(v) - 0.5), g = Math.sqrt(gx * gx + gy * gy) * kg + 1e-6;
+            let hf = 0.08 + 0.34 * Math.max(0, Math.min(1, w * 0.5 + 0.5));
+            hf = Math.max(0.008 * px * g, Math.min(0.036 * px * g, hf));
+            const al = 0.9 * Math.max(0, Math.min(1, (hf - d) / g + 0.5)), m = 1 + 0.10 * Math.max(-1, Math.min(1, h));
+            pd[i] = 82 * m + (176 - 82 * m) * al; pd[i + 1] = 77 * m + (168 - 77 * m) * al; pd[i + 2] = 72 * m + (155 - 72 * m) * al; pd[i + 3] = 255;
+          }
         }
-        return { sx, cx, sy, cy };
-      });
-      const H = tab(TERMS), Wm = tab(WTERMS);
-      const img = ctx.createImageData(SZ, SZ); const pd = img.data;
-      const CONT = 26; // contour bands per tile (5 m tile → ~0.19 m between lines; 2026-12-21 finer, was 19)
-      for (let y = 0; y < SZ; y++) for (let x = 0; x < SZ; x++) {
-        let h = 0, w = 0;
-        for (let k = 0; k < H.length; k++) { const t = H[k]; h += (t.sx[x] * t.cy[y] + t.cx[x] * t.sy[y]) * TERMS[k][3]; }
-        for (let k = 0; k < Wm.length; k++) { const t = Wm[k]; w += (t.sx[x] * t.cy[y] + t.cx[x] * t.sy[y]) * WTERMS[k][3]; }
-        const band = (((h + 1) * 0.5 * CONT) % 1 + 1) % 1;
-        const thk = 0.07 + 0.06 * (w + 1) * 0.5;        // line width varies 7–13 % of a band
-        const i = (y * SZ + x) * 4;
-        // soft-edged line: distance to the band edge, antialiased over ~1.5 %
-        const d = Math.min(band, 1 - band);
-        const a = 0.5 * Math.max(0, Math.min(1, (thk * 0.5 - d) / 0.015 + 0.5));   // 2026-12-21: lines at half strength, they were near white
-        const g = 92 + Math.round(10 * (h + 1) * 0.5);   // ground: warm grey-brown with a faint tonal drift
-        pd[i] = Math.round(g + (222 - g) * a);
-        pd[i + 1] = Math.round(g * 0.93 + (214 - g * 0.93) * a);
-        pd[i + 2] = Math.round(g * 0.85 + (200 - g * 0.85) * a);
-        pd[i + 3] = 255;
+        return img;
       }
-      ctx.putImageData(img, 0, 0);
+      if (SZ === 1024) ctx.putImageData(rugRows(1024, 0, 1024), 0, 0);
+      else {
+        const q = document.createElement('canvas'); q.width = q.height = 1024; q.getContext('2d').putImageData(rugRows(1024, 0, 1024), 0, 0);
+        ctx.imageSmoothingQuality = 'high'; ctx.drawImage(q, 0, 0, SZ, SZ);
+        window.__cxRugFull = async () => {              // in strips, so no frame waits for all of it
+          for (let y = 0; y < SZ; y += 128) { ctx.putImageData(rugRows(SZ, y, y + 128), 0, y); await new Promise(ok => setTimeout(ok, 0)); }
+        };
+      }
       const rugTex = new THREE.CanvasTexture(fc); rugTex.colorSpace = THREE.SRGBColorSpace;
       rugTex.wrapS = rugTex.wrapT = THREE.RepeatWrapping;
       rugTex.anisotropy = _ANISO;
@@ -2410,8 +2418,8 @@
     // A tile is 2.4 m wide x 1.5 m tall = 2 panels.
     const wallWoodTex = (function () {
       const SZ = 1024, H = 1024, TAU1 = 2 * Math.PI / H;
-      const c = document.createElement('canvas'); c.width = SZ; c.height = H;
-      const ctx = c.getContext('2d');
+      const c = document.createElement('canvas'), HD = _isMobile ? 1 : 2; c.width = SZ * HD; c.height = H * HD;   // the size of tex/wood-hd-*.jpg, which CX-PBR draws in
+      const ctx = c.getContext('2d'); ctx.scale(HD, HD);
       const rnd = cxRand(2026);
       const tones = [['#5c3b26', '#4a2e1c'], ['#664330', '#523422']];
       for (let pnl = 0; pnl < 2; pnl++) {
@@ -2519,7 +2527,7 @@
     const wallPlasterMat = wallMarbleMat; // alias kept for setWallOpacity compat
 
     const goldRailMat = new THREE.MeshStandardMaterial({
-      color: 0xB8922A, roughness: 0.22, metalness: 0.78, side: THREE.DoubleSide
+      color: 0x9C7A4C, roughness: 0.34, metalness: 0.82, side: THREE.DoubleSide
     });
     // T5: dark baseboard strip (0 → 0.12 m)
     const wallBaseboardMat = new THREE.MeshStandardMaterial({
@@ -3508,9 +3516,10 @@
     // the round CONNEXUS LED totem. Positions in DWG mm; face = visitor side.
     // Both halls since 2026-12-19 (owner: "всичко същото като за 2026", only the stands differ);
     // the exhibitors' roll-ups stay 2026 only.
-    // Leonidas: opposite stand 6, in front of the RESTAURANT doors; in the 2027
-    // hall too (owner 2026-12-14: "срещу Топ Рент а Кар е Leonidas").
-    cxProp('leonidas', 'counter', { w: 2000, d: 1000, h: 2.5, color: '#f4efe6', bg: '#ffffff', accent: '#c8a96a', logo: 'Logos/leonidas.png?v=20261215' }, 56350, -17950, faceRot('N'));
+    // Leonidas: in front of the RESTAURANT doors. 2026 hall only: in 2027 the same
+    // spot is free stand 36 like the others (owner 2026-12-21: "да бъде свободен,
+    // както са другите"; see stands.js `stands_added_2027`).
+    if (!window.CX_EMPTY_HALL) cxProp('leonidas', 'counter', { w: 2000, d: 1000, h: 2.5, color: '#f4efe6', bg: '#ffffff', accent: '#c8a96a', logo: 'Logos/leonidas.png?v=20261215' }, 56350, -17950, faceRot('N'));
     // Stair lobby, south side (owner 2026-12-15: "трябва да се запълни", then "стените
     // равни, не стърчащи парчета"): the pier, the small side room of Cherno More, the
     // service passage behind them and the hall's side door made a zig-zag of short
@@ -3595,7 +3604,7 @@
       wallWoodMat.color.setHex(real ? 0xffffff : 0xdfe4ea);
       wallWoodMat.emissive.setHex(real ? 0x000000 : 0x4a525c);
       wallWoodMat.needsUpdate = true;
-      goldRailMat.color.setHex(real ? 0xB8922A : 0xdfe4ea);
+      goldRailMat.color.setHex(real ? 0x9C7A4C : 0xdfe4ea);
       goldRailMat.emissive.setHex(real ? 0x000000 : 0x4a525c);
       colBaseMat.map = real ? wallMarbleTex : null;
       colBaseMat.color.setHex(real ? 0xe4e4e2 : 0xdfe4ea);
@@ -5183,8 +5192,8 @@
     // -- Stand walls: the real CONNEXUS 2026 look (2026-12-11) ------------
     // Matched to the gallery (day-1 0004, day-2 0161/0163, day-2 0151): every
     // booth wall was white tension fabric on a frame, ~3 m per panel, with a
-    // white header ("CONNEXUS black sea tech forum" on the left, partner marks
-    // on the right) and teal fluid artwork with a faint city skyline on the
+    // white header ("CONNEXUS black sea tech forum" on the left; partner
+    // marks on the right in 2026 only) and teal fluid artwork with a faint city skyline on the
     // lower right. One shared canvas texture (0 KB to download) gives every
     // plain stand that look; a 6 m wall shows two panels, a narrow side wall
     // shows the artwork half. Walls stay white whatever the status, as in the
@@ -5201,7 +5210,7 @@
       const k = SZ / 512;
       // Fabric
       ctx.fillStyle = '#f5f6f6'; ctx.fillRect(0, 0, SZ, SZ);
-      // Header band: wordmark left, partner marks right
+      // Header band: wordmark left
       const HB = Math.round(SZ * 0.2);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, SZ, HB);
       ctx.textBaseline = 'alphabetic';
@@ -5212,7 +5221,9 @@
       }
       ctx.font = `${Math.round(15 * k)}px "Segoe UI", Arial, sans-serif`; ctx.fillStyle = '#4b5258';
       ctx.fillText('black sea tech forum', Math.round(32 * k), Math.round(84 * k));
-      [[300, '#8a96a3'], [362, '#5aa04a'], [424, '#1d3f94']].forEach(([mx, col]) => {   // small partner marks
+      // Small partner marks on the right: 2026 only. Off in the 2027 hall since 2026-12-21
+      // (owner: "махни замаскираните лога от темплейта за щанд"); 2026 changes its textures only.
+      if (!window.CX_EMPTY_HALL) [[300, '#8a96a3'], [362, '#5aa04a'], [424, '#1d3f94']].forEach(([mx, col]) => {
         ctx.fillStyle = col; ctx.fillRect(mx * k, 40 * k, 16 * k, 26 * k);
         ctx.fillStyle = '#9aa2aa'; ctx.fillRect((mx + 20) * k, 46 * k, 34 * k, 5 * k); ctx.fillRect((mx + 20) * k, 56 * k, 26 * k, 5 * k);
       });
@@ -10689,10 +10700,10 @@
       const BASEMAT = {
         floor: () => ({ map: floorMat.map }),
         ceil: () => ({ map: ceilMat0 ? ceilMat0.map : null }),
-        wood: () => ({ map: wallWoodTex }), base: () => ({ color: 0x1A1208 }), rail: () => ({ color: 0xC9A040 }),
+        wood: () => ({ map: wallWoodTex }), base: () => ({ color: 0x1A1208 }), rail: () => ({ color: 0xA08258 }),
         marble: () => {
           if (!window.__cxBl) return { map: wallMarbleTex, color: 0xe4e4e2 };
-          const t = new THREE.TextureLoader().load('tex/marble-1024.jpg?v=20261217', markDirty);   // white slabs with veins, as on the photos
+          const t = new THREE.TextureLoader().load('tex/marble-hd-' + (_isMobile ? 1024 : 2048) + '.jpg?v=20261222', markDirty);   // white slabs with veins, as on the photos
           t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(0.55, 0.55); t.anisotropy = _ANISO;
           return { map: t, color: 0xf2f2f0 };
         },
@@ -10861,7 +10872,7 @@
     // settled, so the first load is not slower; ?pbr=0 keeps the old look.
     (() => {
       if (/[?&]pbr=0\b/.test(location.search)) return;
-      const VER = '20261216';
+      const VER = '20261222';
       const PHONE = _isMobile || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
       const FULL = !PHONE && !window.CX_LITE;
       const st = window.__cxPBR = { state: 'wait', ms: 0 };
@@ -10878,11 +10889,11 @@
       async function run() {
         st.state = 'loading'; const t0 = performance.now();
         try {
-          const [wood, fibre, plaster] = await Promise.all([img('wood-1024.jpg'), img('carpet-fibre-512.jpg'), img('plaster-256.jpg')]);
+          const [wood, fibre, plaster] = await Promise.all([img('wood-hd-' + (_isMobile ? 1024 : 2048) + '.jpg'), img('carpet-fibre-512.jpg'), img('plaster-256.jpg'), window.__cxRugFull && window.__cxRugFull()]);
           redraw(wallWoodTex, (g, w, h) => g.drawImage(wood, 0, 0, w, h));
-          if (floorMat && floorMat.map) overlay(floorMat.map, fibre, 8, 0.55);         // 5 m tile -> 0.6 m of pile per repeat
+          if (floorMat && floorMat.map) overlay(floorMat.map, fibre, 8, 0.5);         // 5 m tile -> 0.6 m of pile per repeat
           const cm = ceilGrp && ceilGrp.userData.mats[0];
-          if (cm && cm.map) overlay(cm.map, plaster, 1, 0.28);
+          if (cm && cm.map) overlay(cm.map, plaster, 1, 0.07);          // smooth painted ceiling, as on the photos (0.28 read as stains)
           if (FULL) {
             const [nrm, rgh] = await Promise.all([img('wood-nrm-1024.jpg'), img('wood-rgh-512.jpg')]);
             const mk = (i) => { const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = _ANISO; t.needsUpdate = true; return t; };
@@ -12110,7 +12121,7 @@
       let grp = null, top = null, started = false;
       // not part of the first load: phones fetch it at the first touch, computers once the page has settled
       const start = BL.start = () => { if (started) return; started = true; BL.state = 'loading'; (async () => {
-        const [f, stands, props, marble] = await Promise.all([readGlb(BL.ed27 ? 'models/foyer-east-2027.glb.gz?v=20261219b' : 'models/foyer-east.glb.gz?v=' + VER), BL.ed27 ? null : tex('models/foyer-stands' + (SMALL ? '-1024' : '') + '.jpg?v=' + VER), tex('models/foyer-props.jpg?v=' + VER), tex('tex/marble-1024.jpg?v=' + VER)]);   // 2027: no stand prints
+        const [f, stands, props, marble] = await Promise.all([readGlb(BL.ed27 ? 'models/foyer-east-2027.glb.gz?v=20261219b' : 'models/foyer-east.glb.gz?v=' + VER), BL.ed27 ? null : tex('models/foyer-stands' + (SMALL ? '-1024' : '') + '.jpg?v=' + VER), tex('models/foyer-props.jpg?v=' + VER), tex('tex/marble-hd-' + (SMALL ? 1024 : 2048) + '.jpg?v=20261222')]);   // 2027: no stand prints
         U.cxR.value = f.g.extras.R * GAIN;
         const G = new T.Group(); G.name = 'cxBlender';
         f.g.nodes.forEach(n => {
@@ -12226,7 +12237,7 @@
         '  } else {\n    vec3 E = texture2D(cxTW, vU).rgb * cxTR.y * gWall;\n' +
         '    vec3 a;\n    if (vK > 0.5) a = texture2D(cxTStone, vec2(vD, vP.y) / 2.2).rgb * 0.8;\n' +
         '    else { a = texture2D(cxTWood, vec2(vD / 2.4, vP.y / 1.5)).rgb; a *= mix(0.7, 1.0, smoothstep(0.0, 1.0, abs(fract(vD / 1.2 - 0.5) - 0.5) * 1.2 / max(fwidth(vD), 0.008)));\n' +
-        '      if (vP.y < 0.12) a = vec3(0.02, 0.014, 0.009); float fy = max(fwidth(vP.y), 0.004); a = mix(a, vec3(0.50, 0.33, 0.12), clamp((0.02 + fy * 0.5 - abs(vP.y - 1.15)) / fy, 0.0, 1.0) * min(1.0, 0.04 / fy)); }\n' +
+        '      if (vP.y < 0.12) a = vec3(0.02, 0.014, 0.009); float fy = max(fwidth(vP.y), 0.004); a = mix(a, vec3(0.36, 0.23, 0.11), clamp((0.02 + fy * 0.5 - abs(vP.y - 1.15)) / fy, 0.0, 1.0) * min(1.0, 0.04 / fy)); }\n' +
         '    a = mix(a, vec3(0.055, 0.15, 0.36), clamp((E.b - E.r) * 1.6, 0.0, 0.78));\n' +   // blue wash of the main hall: it falls on pale fabric there (photos)
         '    col = a * (E + vec3(0.30, 0.27, 0.25));\n    if (vP.y > 3.17) col += vec3(0.05, 0.05, 0.05);\n  }\n' +
         '  float al = cxMir > 0.5 ? 1.0 : 1.0;\n  gl_FragColor = vec4(col, al);\n  #include <tonemapping_fragment>\n  #include <colorspace_fragment>\n}';
@@ -12325,7 +12336,7 @@
     (() => {
       if (window.CX_EDIT || /[?&]wl=0\b/.test(location.search)) return;
       const T = THREE, VER = '20261221', SMALL = _isMobile || window.CX_LITE || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || navigator.userAgent));
-      const WL = window.__cxWL = { state: 'idle', gain: 1.7, soft: 0.45, mid: 1.2 }, FY = -0.075, BG = [-8.2, 27, 1.8, 15.6];
+      const WL = window.__cxWL = { state: 'idle', gain: 1.7, soft: 0.45, mid: 1.2, sheen: 1.6 }, FY = -0.075, BG = [-8.2, 27, 1.8, 15.6];
       let M = null, U = null, loading = false;
       function build(j, tex) {
         const targets = []; [groups.wall, groups.fillBlocks, groups.wallFill].forEach(G => G && G.traverse(o => { if (o.isMesh) targets.push(o); }));
@@ -12360,15 +12371,22 @@
           [0, 1, 2, 0, 2, 3].forEach(i => { P.push(q[i][0], q[i][1], q[i][2]); UV.push(q[i][3], q[i][4]); D.push(q[i][5]); });
         }
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setAttribute('cxD', new T.Float32BufferAttribute(D, 1));
-        U = { map: { value: tex }, wood: { value: wallWoodTex }, R: { value: j.R }, g: { value: WL.gain }, sf: { value: WL.soft }, md: { value: WL.mid } };
+        U = { map: { value: tex }, wood: { value: wallWoodTex }, R: { value: j.R }, g: { value: WL.gain }, sf: { value: WL.soft }, md: { value: WL.mid }, sh: { value: WL.sheen } };
         const m = new T.ShaderMaterial({ uniforms: U, side: T.FrontSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, extensions: { derivatives: true },
           vertexShader: 'attribute float cxD;\nvarying vec2 vU;\nvarying vec3 vP;\nvarying float vD;\nvoid main() { vU = uv; vP = position; vD = cxD; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
-          fragmentShader: 'uniform sampler2D map, wood;\nuniform float R, g, sf, md;\nvarying vec2 vU;\nvarying vec3 vP;\nvarying float vD;\n#include <common>\nvoid main() {\n' +
+          fragmentShader: 'uniform sampler2D map, wood;\nuniform float R, g, sf, md, sh;\nvarying vec2 vU;\nvarying vec3 vP;\nvarying float vD;\n#include <common>\nvoid main() {\n' +
             '  float lf = floor(vD / 2.4), hs = fract(sin(lf * 12.9898) * 43758.5453); vec2 tw = vec2(vD / 2.4, vP.y / 1.5 + hs * 0.97); if (mod(lf, 2.0) > 0.5) tw.x = -tw.x;\n' +   // every leaf its own part of the veneer, every other one book-matched
             '  vec3 E = texture2D(map, vU).rgb * R * g; float eL = max(dot(E, vec3(0.2126, 0.7152, 0.0722)), 1e-4); E *= md * pow(eL / md, sf) / eL; vec3 a = texture2D(wood, tw).rgb; float fy = max(fwidth(vP.y), 0.002);\n' +
             '  a = mix(a, vec3(0.010, 0.006, 0.0025), smoothstep(0.12 + fy, 0.12 - fy, vP.y));\n' +                       // dark base
-            '  a = mix(a, vec3(0.48, 0.29, 0.024), clamp((0.02 + fy * 0.5 - abs(vP.y - 1.15)) / fy, 0.0, 1.0) * min(1.0, 0.04 / fy));\n' +   // gold rail
-            '  gl_FragColor = vec4(a * E, 1.0);\n  #include <tonemapping_fragment>\n  #include <colorspace_fragment>\n}' });
+            '  float rl = clamp((0.02 + fy * 0.5 - abs(vP.y - 1.15)) / fy, 0.0, 1.0) * min(1.0, 0.04 / fy);\n' +
+            '  a = mix(a, vec3(0.33, 0.205, 0.095) * mix(1.0, 0.55 + 45.0 * max(0.0, vP.y - 1.138), smoothstep(0.02, 0.006, fy)), rl);\n' +   // bronze rail, its upper edge catches the light
+            // 2026-12-22: satin lacquer. The view is mirrored in the wall and met with the light lines of the ceiling (every 2.4 m, along x):
+            // a soft streak that slides as you walk, stronger at a flat angle, broken up by the grain. No textures and no lights added.
+            '  vec3 V = normalize(vP - cameraPosition), N = normalize(cross(dFdx(vP), dFdy(vP))); if (dot(V, N) > 0.0) N = -N; vec3 Tn = vec3(N.z, 0.0, -N.x);\n' +
+            '  float b = (texture2D(wood, tw + vec2(0.0012, 0.0)).g - texture2D(wood, tw - vec2(0.0012, 0.0)).g) * smoothstep(0.008, 0.001, fwidth(vD)); vec3 Rf = reflect(V, normalize(N + Tn * b * 1.6)); float sp = 0.0;\n' +
+            '  if (Rf.y > 0.03) { float t = (' + WALL_H.toFixed(2) + ' - vP.y) / Rf.y; vec3 q = vP + Rf * t; float w = 0.09 + 0.10 * t, d = abs(fract((-q.z - 1.2) / 2.4 + 0.5) - 0.5) * 2.4; sp = 0.09 / w * exp(-d * d / (w * w)) * exp(-0.18 * t); }\n' +
+            '  float F = 0.045 + 0.55 * pow(1.0 - abs(dot(V, N)), 4.0); vec3 S = vec3(1.0, 0.95, 0.88) * sp * F * sh * smoothstep(0.12, 0.13, vP.y) * min(eL, 1.4) * (0.6 + 6.0 * a.g + 2.5 * rl);\n' +
+            '  gl_FragColor = vec4(a * E * (1.0 + b * 1.5) + S, 1.0);\n  #include <tonemapping_fragment>\n  #include <colorspace_fragment>\n}' });
         M = new T.Mesh(g, m); M.name = 'cxWalkLight'; M.frustumCulled = false; M.raycast = () => {}; M.userData.cxNoBatch = true; M.visible = false; scene.add(M);
         WL.faces = n; WL.mesh = M; WL.state = 'ready'; markDirty();
       }
@@ -12386,7 +12404,7 @@
         if (isWalkthrough && !M) load();
         const on = !!M && isWalkthrough && !s.overrideMaterial; if (M) M.visible = on;
         if (!on) return r0.call(this, s, c);
-        U.g.value = WL.gain; U.sf.value = WL.soft; U.md.value = WL.mid; hid.length = 0;
+        U.g.value = WL.gain; U.sf.value = WL.soft; U.md.value = WL.mid; U.sh.value = WL.sheen; hid.length = 0;
         for (const nm of ['cxLightmap-wood', 'cxLightmap-base', 'cxLightmap-rail', 'cxLights-wash']) { const o = scene.getObjectByName(nm); if (o && o.visible) { o.visible = false; hid.push(o); } }
         try { return r0.call(this, s, c); } finally { for (const o of hid) o.visible = true; }
       };
@@ -12471,7 +12489,7 @@
     (() => {
       if (window.CX_EDIT || /[?&]fc=0\b/.test(location.search)) return;
       const T = THREE, VER = '20261221b', SMALL = _isMobile || window.CX_LITE || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || navigator.userAgent));
-      const FC = window.__cxFC = { state: 'idle', k: 0.6, kc: 0.7 }, BG = [-8.2, 27, 1.8, 15.6];
+      const FC = window.__cxFC = { state: 'idle', k: 0.6, kc: 0.5 }, BG = [-8.2, 27, 1.8, 15.6];
       let F = null, C = null, loading = false;
       const tex = n => new Promise((ok, no) => new T.TextureLoader().load('light/walk-' + n + '-' + (SMALL ? 2048 : 4096) + '.jpg?v=' + VER, t => { t.colorSpace = T.NoColorSpace; t.anisotropy = _ANISO; ok(t); }, undefined, () => no(new Error('walk-' + n))));
       function plane(j, t, y, down, kk) {
