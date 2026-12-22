@@ -1727,7 +1727,7 @@
   }
 }
   </script>
-  <script src="stands.js?v=20261222"></script>
+  <script src="stands.js?v=20261222-1"></script>
   <script>
     // Stand sign logos (3D texture sources). Plain image files in Logos/sign/
     // since 2026-12-09: they were base64 data: URIs in 21 *_logo.js scripts
@@ -5283,8 +5283,10 @@
         for (let f = 0; f < 6; f++) {
           for (let i = f * 4; i < f * 4 + 4; i++) {
             if (f === 2 || f === 3) { uv.setXY(i, roofU[ud.status] ?? roofU.free, V0 / 2); continue; }
-            const span = faceW[f] / PANEL_W;
-            const u0 = span < 0.55 ? 0.45 : 0;                       // narrow side wall: artwork half
+            let span = faceW[f] / PANEL_W;
+            let u0 = span < 0.55 ? 0.45 : 0;                         // narrow side wall: artwork half
+            // 2027 hall: whole panels only, so the wordmark is never cut at the edge (a 3.5 m wall showed "CO", a side wall an "S")
+            if (window.CX_EMPTY_HALL) { if (span > 1) span = Math.round(span); else if (span < 0.55) u0 = Math.min(0.55, 1 - span); }
             uv.setXY(i, u0 + uv.getX(i) * span, V0 + uv.getY(i) * (1 - V0));
           }
         }
@@ -10947,7 +10949,7 @@
       document.head.appendChild(css);
       ['t', 'b'].forEach(k => { const d = document.createElement('div'); d.className = 'cx-bar ' + k; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); });
 
-      const DEMO = /[?&]demo=1\b/.test(location.search);
+      const DEMO = /[?&]demo=1\b/.test(location.search) && !/[?&]story=1\b/.test(location.search);   // with story=1 the chapters play by themselves, not the tour
       let was = false, lastInput = 0, yAnim = 0;
       const touch = () => { lastInput = performance.now(); };
       ['pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, touch, { capture: true, passive: true }));
@@ -11159,7 +11161,12 @@
         <button class="nav next" type="button" aria-label="${L('Следваща', 'Next')}">›</button><button class="go" type="button">${L('Разгледай оттук', 'Walk in here')}</button></div>
         <button class="nav x" type="button" aria-label="${L('Затвори', 'Close')}">✕</button>`;
       const h2 = root.querySelector('h2'), pp = root.querySelector('p'), dots = root.querySelector('.dots');
-      CH.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c[0]); b.innerHTML = '<i></i>'; b.onclick = () => show(i); dots.appendChild(b); });
+      CH.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c[0]); b.innerHTML = '<i></i>'; b.onclick = () => { if (i !== cur) show(i); }; dots.appendChild(b); });
+      // the chapter bar can be dragged too, not only pressed
+      dots.style.touchAction = 'none';
+      const dotAt = ev => { let k = 0; [...dots.children].forEach((b, i) => { if (ev.clientX >= b.getBoundingClientRect().left) k = i; }); if (k !== cur) show(k); };
+      dots.addEventListener('pointerdown', ev => { if (ev.target !== dots) dotAt(ev); });
+      dots.addEventListener('pointermove', ev => { if (ev.buttons & 1) dotAt(ev); });
 
       const sm = t => t * t * t * (t * (t * 6 - 15) + 10), off = new THREE.Vector3();
       let home = null, cur = -1, from = null, to = null, t0 = 0, raf = 0, on = false, drift = 0, last = 0, chT0 = 0;
@@ -13205,6 +13212,17 @@
     // sound.js, touch.js and trackpad.js follow it, in this order, as they did when the scene was an ordinary script
     (window.CX_LOAD_RUN || (f => f()))(() => { const s = document.createElement('script'); s.text = document.getElementById('cxMain').text; document.body.appendChild(s);
       ['sound.js?v=20261218b', 'touch.js?v=20261218', 'trackpad.js?v=20261221d'].forEach(u => { const e = document.createElement('script'); e.src = u; e.async = false; document.body.appendChild(e); }); });
+  </script>
+  <!-- The partners pages put their full-screen button (#fp-fs, 40 px, 12 px from the corner) over this page:
+       keep the top right corner free for it (2026-12-22) -->
+  <style>
+    html.cx-fsbtn body #btnResetView { right: 62px !important; }
+    html.cx-fsbtn body #cxStory .x { right: 62px !important; }
+    body.cx-story #cxSound { top: calc(70px + env(safe-area-inset-top)) !important; bottom: auto !important; }   /* off the "walk in here" button */
+    @media (min-width: 621px) { html.cx-fsbtn body #standPopup.open { transform: translateX(-46px) !important; } }
+  </style>
+  <script>
+    try { if (window.parent !== window && window.parent.document.getElementById('fp-fs')) document.documentElement.classList.add('cx-fsbtn'); } catch (e) { }
   </script>
 </body>
 
