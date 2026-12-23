@@ -84,8 +84,11 @@ window.STANDS_DATA = {
   // doors (owner 2026-12-21: no Leonidas booking for 2027, the spot is a free
   // stand like the others). Same size as stand 13; x 55.35–57.45 m, y -17.47 to
   // -18.43 m, clear of the walled alcove to its west (ends at x 55.35 m).
+  // 37: where Top-Rent-A-Car (6) stands in 2026, left of the WC doors (owner
+  // 2026-12-22: use the empty spot). Same place and size as 6 in data.js.
   stands_added_2027: [
-    { n: 36, x: 56400, y: -17950, w: 2092.5, d: 962.2 }
+    { n: 36, x: 56400, y: -17950, w: 2092.5, d: 962.2 },
+    { n: 37, x: 56344.6, y: -13101.5, w: 3527.3, d: 962.2 }
   ],
   stand_info: {
     1:  { tier: 'Stage Partner',  tierHex: '#8064A2', description: DESC_STAGE,  price: 18000, premium: true  },
@@ -123,6 +126,7 @@ window.STANDS_DATA = {
     33: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },
     34: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },
     35: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },
-    36: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false }   // 2027 hall only
+    36: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false },  // 2027 hall only
+    37: { tier: 'Expo',           tierHex: '#548235', description: DESC_EXPO,   price: 1700,  premium: false }   // 2027 hall only
   }
 };
