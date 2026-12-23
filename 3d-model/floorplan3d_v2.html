@@ -3753,15 +3753,12 @@
         }
       } else if (kind === 'side') {
         // UX-W3 (photo day-1_0085): the side screens showed the key visual —
-        // logo, "CONNECTING PEOPLE / ACCELERATING THE FUTURE", a crowd and the cyan X
+        // logo, "CONNECTING PEOPLE / ACCELERATING THE FUTURE", a crowd (the big cyan X was removed 2026-12-23)
         const fs = Math.min(h * 0.075, w * 0.085);
         logo(w * 0.07, h * 0.1, fs * 1.5, false);
         g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '700 ' + Math.round(fs) + "px 'Space Grotesk','Segoe UI',sans-serif";
         g.fillStyle = '#56e0f0'; g.fillText('CONNECTING', w * 0.07, h * 0.27); g.fillText('PEOPLE', w * 0.07, h * 0.27 + fs * 1.15);
         g.fillStyle = '#ffffff'; g.fillText('ACCELERATING', w * 0.07, h * 0.27 + fs * 2.5); g.fillText('THE FUTURE', w * 0.07, h * 0.27 + fs * 3.65);
-        g.save(); g.shadowColor = 'rgba(80,220,255,.9)'; g.shadowBlur = h * 0.05; g.strokeStyle = '#bff6ff'; g.lineWidth = Math.max(3, w * 0.035);
-        const xs = w * 0.62, xe = w * 0.92, ys = h * 0.5, ye = h * 0.72;
-        g.beginPath(); g.moveTo(xs, ys); g.lineTo(xe, ye); g.moveTo(xe, ys); g.lineTo(xs, ye); g.stroke(); g.restore();
         for (let i = 0; i < 9; i++) {                       // crowd silhouettes along the bottom
           const cx = w * (0.05 + i * 0.115), s = h * (0.07 + 0.02 * ((i * 7) % 3));
           g.fillStyle = i % 2 ? '#141c28' : '#1f2a38';
@@ -6763,7 +6760,7 @@
       const narrowed = _xlPanel.classList.contains('open') && (_xlChip !== 'all' || _xlSearch.value.trim());
       const keep = narrowed ? new Set(_xlShown.flatMap(g => g.meshes)) : null;
       for (const m of standMeshes) _xlSetFade(m, !!keep && !keep.has(m) && m !== _selM);
-      _xlDimmed = keep; markDirty();
+      _xlDimmed = keep; if (window.__cxFreeDim) window.__cxFreeDim(keep); markDirty();
     }
     function _xlPick(g, n) {
       const m = n != null ? g.meshes.find(x => Number(x.userData.n) === n) : g.meshes[0];
@@ -7034,6 +7031,7 @@
       if (groups.wtLabels) return;
       groups.wtLabels = new THREE.Group();
       for (const m of standMeshes) {
+        if (m.userData.status === 'free' && window.__cxFreeBand) continue;   // CX-FREE: the green band carries the number
         const sp = companySprite(m.userData.n, m.userData.company || t3d('freeStand', 'Свободен щанд'));
         const tex = sp.material.map; sp.material.dispose();
         const g = new THREE.Group(); g.userData.stand = m;
@@ -11527,6 +11525,65 @@
         } catch (e) { console.warn('cx-signs', e); }
       });
 
+      // ==== CX-FREE (2026-12-23): free stands readable while walking, 2027 hall only ====
+      // A green band with the number around the top edge (seen from afar) and an empty logo place
+      // on every side at eye level (seen up close), green number plates in the plan. Taken stands stay navy.
+      if (window.CX_EMPTY_HALL && !window.CX_EDIT) ready.then(() => {
+        const EN = window.LANG === 'en', WORD = EN ? 'Free' : 'Свободен', LOGO = EN ? 'Your logo here' : 'Вашето лого тук';
+        const GREEN = '#5fe0a8', INK = '#0b2a3c', K = _isMobile ? 0.5 : 1, free = standMeshes.filter(m => m.userData.status === 'free');
+        const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w * K; c.height = h * K; const x = c.getContext('2d'); x.scale(K, K); x.textAlign = 'center'; x.textBaseline = 'middle'; return [c, x]; };
+        const fit = (ctx, t, wt, px, max) => { do ctx.font = `${wt} ${px}px ${FONT}`; while (ctx.measureText(t).width > max && --px > 10); };
+        const texOf = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = _ANISO; return t; };
+        // plan numbers: a free stand is a solid green plate
+        for (const m of free) {
+          const sp = m.userData.sprite; if (!sp) continue;
+          const c = document.createElement('canvas'), ctx = c.getContext('2d'); c.width = c.height = 256; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = GREEN; ctx.beginPath(); ctx.roundRect(0, 0, 256, 256, 22); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(4, 4, 248, 248, 18); ctx.stroke();
+          ctx.fillStyle = INK; ctx.font = `700 132px ${FONT}`; ctx.fillText(String(m.userData.n), 128, 134);
+          swap(sp, c, sp.scale.x / 256);
+        }
+        // one shared picture: a strip per stand, the logo place under them; everything is one mesh (one draw call)
+        const CW = 1024, CH = 150, bh = (Math.ceil(free.length / 2) + 1) * CH, LH = 768, TH = bh + LH, [c, ctx] = canvas(CW * 2, TH);
+        const H = 0.34, y = STAND_H - H / 2 - 0.02, sv = 1 - (bh - CH / 2) / TH, P = [], U = [], IDX = new Map(); let v = 0;
+        ctx.fillStyle = GREEN; ctx.fillRect(0, 0, CW * 2, bh); ctx.fillStyle = INK;
+        // one upright quad on a stand side; uv = [u0, v0, u1, v1] in the picture
+        const quad = (m, [nx, nz, dist], w, h, y, out, uv) => {
+          const e = dist + out, I = IDX.get(m) || []; IDX.set(m, I);
+          for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+            P.push(m.position.x + nx * e + nz * a * w / 2, y + b * h / 2, m.position.z + nz * e - nx * a * w / 2);
+            U.push(a < 0 ? uv[0] : uv[2], b < 0 ? uv[1] : uv[3]);
+          }
+          I.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4;
+        };
+        free.forEach((m, i) => {
+          const r = i >> 1, mid = (i % 2) / 2 + 0.25, w = m.userData.baseW * S, d = m.userData.baseD * S;
+          const t = m.userData.n + '   ' + WORD; fit(ctx, t, 700, 94, 900); ctx.fillText(t, mid * CW * 2, r * CH + CH / 2 + 5);
+          for (const s of [[0, 1, d / 2, w], [0, -1, d / 2, w], [1, 0, w / 2, d], [-1, 0, w / 2, d]]) {
+            quad(m, s, s[3] + 0.03, H, y, 0.015, [0.4, sv, 0.41, sv + 0.001]);   // plain green
+            // the words take the middle 940 px; a narrow side gets them smaller, never cut
+            const tw = H * 940 / CH, k = Math.min(1, s[3] * 0.92 / tw);
+            quad(m, s, tw * k, H * k, y, 0.02, [mid - 470 / 2048, 1 - (r + 1) * CH / TH, mid + 470 / 2048, 1 - r * CH / TH]);
+            const lw = Math.min(s[3] * 0.8, 1.8); quad(m, s, lw, lw / 2, 1.3, 0.015, [0, 0, 0.75, LH / TH]);
+          }
+        });
+        // the logo place, 1536 x 768: corner marks and "your logo here"
+        ctx.translate(0, bh); ctx.strokeStyle = INK; ctx.lineWidth = 12;
+        for (const [x, y, sx, sy] of [[14, 14, 1, 1], [1522, 14, -1, 1], [14, 754, 1, -1], [1522, 754, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x + sx * 120, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * 120); ctx.stroke(); }
+        fit(ctx, LOGO, 700, 170, 1300); ctx.fillText(LOGO, 768, 392);
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+        // drawn before the other see-through things, otherwise the marks vanish behind the glass partitions
+        const marks = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: texOf(c), toneMapped: false, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        marks.raycast = () => {}; marks.userData.cxNoBatch = true; marks.name = 'cxFreeMarks'; marks.renderOrder = -1;
+        // stands faded by the list filter lose their marks (called by _xlApplyDim)
+        window.__cxFreeDim = keep => g.setIndex([...IDX].flatMap(([m, I]) => !keep || keep.has(m) || m === _selM ? I : []));
+        window.__cxFreeDim(_xlDimmed); scene.add(marks); window.__cxFreeBand = true;
+        // a visitor who walked in before this ran already has the navy boards on the free stands
+        if (groups.wtLabels) for (const b of [...groups.wtLabels.children]) if (b.userData.stand.userData.status === 'free') groups.wtLabels.remove(b);
+        markDirty();
+      }).catch(e => console.warn('cx-free', e));
+      // ==== /CX-FREE ====
+
       // The ground: the model stands on a pale presentation floor that fades
       // into the background, with a fine dot grid and a soft shadow under the
       // building, instead of floating on a flat colour.
@@ -11689,7 +11746,7 @@
           if (!sp.parent || !sp.parent.visible) continue;
           if (s.op !== s.tgt) { s.op = T.MathUtils.clamp(s.op + (s.tgt ? dt / FADE_IN : -dt / FADE_OUT), 0, 1); busy = true; }
           const e = s.op * s.op * (3 - 2 * s.op);
-          sp.material.opacity = e; sp.material.transparent = true; sp.visible = s.op > 0.01;
+          sp.material.opacity = s.m && _xlDimmed && !_xlDimmed.has(s.m) && s.m !== _selM ? e * 0.3 : e; sp.material.transparent = true; sp.visible = s.op > 0.01;   // a stand outside the list filter keeps its number faded
         }
         if (busy) markDirty();
       }

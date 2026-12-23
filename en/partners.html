@@ -285,9 +285,20 @@ body.page-exit{opacity:0;transition:opacity 0.12s ease-in}
 @media(max-width:560px){
   .sponsor-cards{grid-template-columns:1fr}
 }
-/* Floor plan */
-.floor-plan-section{padding:80px 0;background:var(--light-blue)}
-.floor-plan-intro{max-width:620px;margin:0 auto 40px;text-align:center;color:var(--text-light);font-size:1rem;line-height:1.65;text-wrap:balance}
+/* Floor plan: compact top, so the 3D model shows in the first screen (2026-12-23) */
+.page-hero{padding:104px 24px 32px}
+.page-hero .hero-eyebrow{margin-bottom:10px}
+.page-hero h1{margin-bottom:8px}
+.page-hero p{line-height:1.5}
+.hero-docs{margin-top:18px}
+@media(min-width:769px){.page-hero .hero-eyebrow{white-space:nowrap;max-width:none;letter-spacing:0.13em}}
+@media(max-width:768px){.page-hero{padding:92px 20px 28px}}
+.floor-plan-section .section-badge{display:none}
+.floor-plan-section .section-eyebrow{margin-bottom:4px}
+.floor-plan-section .section-title{margin-bottom:0;scroll-margin-top:88px}
+.floor-plan-section .section-rule{margin:10px auto 18px}
+.floor-plan-section{padding:28px 0 64px;background:var(--light-blue)}
+.floor-plan-intro{max-width:620px;margin:24px auto 0;text-align:center;color:var(--text-light);font-size:1rem;line-height:1.65;text-wrap:balance}
 .floor-plan-wrap{background:var(--white);border:1px solid rgba(11,57,84,0.06);border-radius:24px;padding:14px;box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 2px 8px rgba(11,57,84,0.04),0 30px 60px rgba(11,57,84,0.1);margin-bottom:48px}
 .fp-stage{position:relative;width:100%;aspect-ratio:2.35;min-height:350px;border-radius:16px;overflow:hidden;background:var(--light-blue);box-shadow:0 8px 24px rgba(11,57,84,0.18)}
 .fp-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
@@ -421,12 +432,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
     </div>
     <p class="section-eyebrow" data-bg="Изложение" data-en="Exhibition">Exhibition</p>
-    <h2 class="section-title" data-bg="Схема на изложението" data-en="Exhibition Floor Plan">Exhibition Floor Plan</h2>
+    <h2 class="section-title" id="floor-plan" data-bg="Схема на изложението" data-en="Exhibition Floor Plan">Exhibition Floor Plan</h2>
     <div class="section-rule"></div>
-    <p class="floor-plan-intro" id="floor-plan" data-bg="Разгледайте залата, щандовете и сцените отвътре - завъртете модела на 360° и изберете позицията, която пасва на вашия бранд, преди да заявите пакет." data-en="Explore the hall, booths and stages from the inside - rotate the model 360° and pick the spot that fits your brand before you request a package.">Explore the hall, booths and stages from the inside - rotate the model 360° and pick the spot that fits your brand before you request a package.</p>
-    <div class="floor-plan-wrap animate-on-scroll">
+    <div class="floor-plan-wrap">
       <div class="fp-stage" id="fp-stage">
-        <img class="fp-poster" src="../images/new-preview-2027.jpg?v=20261222-1" alt="3D exhibition floor plan" loading="lazy" decoding="async" width="1960" height="834">
+        <img class="fp-poster" src="../images/new-preview-2027.jpg?v=20261222-1" alt="3D exhibition floor plan" loading="eager" decoding="async" width="1960" height="834">
         <button class="fp-activate" id="fp-activate" aria-label="Load the interactive 3D view">
           <span class="fp-3d-badge">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -443,6 +453,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="fp-fs" id="fp-fs" title="Full screen" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
       </div>
     </div>
+    <p class="floor-plan-intro" data-bg="Разгледайте залата, щандовете и сцените отвътре - завъртете модела на 360° и изберете позицията, която пасва на вашия бранд, преди да заявите пакет." data-en="Explore the hall, booths and stages from the inside - rotate the model 360° and pick the spot that fits your brand before you request a package.">Explore the hall, booths and stages from the inside - rotate the model 360° and pick the spot that fits your brand before you request a package.</p>
   </div>
 </section>
 
@@ -1077,7 +1088,7 @@ window.addEventListener('pageshow',function(e){if(e.persisted)window.location.re
   act.addEventListener('click', function() {
     if (iframe) return;
     iframe = document.createElement('iframe');
-    iframe.src = '../3d-model/floorplan3d_v2.html?v=20261222-1&lang=en&edition=2027#edition=2027';
+    iframe.src = '../3d-model/floorplan3d_v2.html?v=20261223-1&lang=en&edition=2027#edition=2027';
     iframe.title = '3D Exhibition Floor Plan';
     iframe.setAttribute('allow', 'fullscreen; accelerometer; gyroscope; screen-wake-lock');
     iframe.setAttribute('allowfullscreen', '');
